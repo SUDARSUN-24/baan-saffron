@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "baan-saffron-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "baan-saffron-db", "database_id": "REPLACE_AFTER_CREATE", "migrations_dir": "migrations" }
+  ],
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "LiveHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveHub"] }],
+  // Reseed the public demo every night at 04:00 Bangkok (21:00 UTC).
+  "triggers": { "crons": ["0 21 * * *"] },
+  "vars": { "KITCHEN_PIN": "1111", "STAFF_PIN": "2222", "ADMIN_PIN": "9999" }
+}
