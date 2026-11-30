@@ -54,8 +54,8 @@ function StaffScreen() {
   const table = data?.tables.find((x) => x.id === selected) ?? null;
 
   return (
-    <div className="min-h-dvh bg-[#f6f1e7]">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur">
+    <div className="paper min-h-dvh">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 bg-paper/80 px-4 py-3 backdrop-blur-xl after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-gradient-to-r after:from-leaf after:via-saffron after:to-teal after:opacity-70">
         <Link to="/" className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-xl font-semibold">{t('staff.title')}</span></Link>
         <LiveBadge mode={mode} />
         <div className="ml-auto flex items-center gap-2">
@@ -80,8 +80,8 @@ function StaffScreen() {
             {zones.map((z) => (
               <div key={z} className="mb-5">
                 <h2 className="mb-2 text-xs font-bold tracking-[0.18em] text-muted uppercase">{z}</h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                  {data.tables.filter((x) => x.zone === z).map((x) => <TableTile key={x.id} x={x} now={now} onOpen={() => setSelected(x.id)} />)}
+                <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                  {data.tables.filter((x) => x.zone === z).map((x, i) => <TableTile key={x.id} i={i} x={x} now={now} onOpen={() => setSelected(x.id)} />)}
                 </div>
               </div>
             ))}
@@ -135,11 +135,12 @@ function StaffScreen() {
   );
 }
 
-function TableTile({ x, now, onOpen }: { x: FloorTable; now: number; onOpen: () => void }) {
+function TableTile({ x, now, onOpen, i }: { x: FloorTable; now: number; onOpen: () => void; i: number }) {
   const { t, lang } = useLang();
   const s = STATUS_STYLE[x.status];
   return (
-    <button onClick={onOpen} className={cx('relative flex min-h-32 flex-col rounded-2xl border-2 p-3 text-left shadow-soft transition hover:-translate-y-0.5', s.bg)}>
+    <button onClick={onOpen} style={{ ['--i' as string]: i }} className={cx('lift relative flex min-h-32 flex-col rounded-2xl border-2 p-3 text-left shadow-soft', s.bg)}>
+      <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[0.9rem]" aria-hidden><span className={cx('absolute -right-8 -bottom-8 size-24 rounded-full opacity-25 blur-xl', s.dot)} /></span>
       {x.openCalls > 0 && <span className="absolute -top-2 -right-2 grid size-7 animate-bounce place-items-center rounded-full bg-chili text-sm font-bold text-white shadow">🛎️</span>}
       <div className="flex items-start justify-between">
         <span className="font-display text-3xl font-semibold text-ink">{x.id}</span>

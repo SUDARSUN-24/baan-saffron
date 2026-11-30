@@ -18,6 +18,8 @@ API → https://baan-saffron-api.baan-saffron.workers.dev/api/health
 Test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined on purpose.
 The demo data reseeds every night at 04:00 Bangkok time; the owner can also reset it on demand.
 
+![Landing page](docs/screenshots/landing.png)
+
 ![Guest phone and kitchen display side by side](docs/screenshots/demo.png)
 
 | Guest menu | Split bill | Mock PromptPay | Receipt |

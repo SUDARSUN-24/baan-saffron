@@ -212,3 +212,56 @@ export function useCopy() {
   }, []);
   return { copied, copy };
 }
+
+// ── Motion helpers ──────────────────────────────────────────────────────────
+const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** Fades and lifts its child into view the first time it scrolls on screen. */
+export function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'section' | 'li' }) {
+  const ref = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect(); } }, { rootMargin: '0px 0px -8% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <Tag ref={ref as never} data-reveal data-in={inView ? 'true' : 'false'} className={className} style={{ ['--d' as string]: `${delay}ms` }}>
+      {children}
+    </Tag>
+  );
+}
+
+/** Counts up to `value` once (ease-out), then follows later changes. */
+export function CountUp({ value, format = (n: number) => Math.round(n).toLocaleString('en-US'), ms = 1100 }: { value: number; format?: (n: number) => string; ms?: number }) {
+  const [shown, setShown] = useState(() => (reduceMotion() ? value : 0));
+  const from = useRef(0);
+  useEffect(() => {
+    if (reduceMotion()) { setShown(value); return; }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / ms);
+      const eased = 1 - (1 - p) ** 3;
+      setShown(a + (value - a) * eased);
+      if (p < 1) raf = requestAnimationFrame(tick); else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return <>{format(shown)}</>;
+}
+
+/** Three soft wisps of steam rising from a hot dish. */
+export function Steam({ className = '' }: { className?: string }) {
+  return (
+    <div className={cx('steam', className)} aria-hidden>
+      <span style={{ left: '40%', animationDelay: '0s' }} />
+      <span style={{ left: '50%', animationDelay: '.9s' }} />
+      <span style={{ left: '60%', animationDelay: '1.7s' }} />
+    </div>
+  );
+}

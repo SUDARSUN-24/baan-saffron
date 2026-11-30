@@ -6,6 +6,9 @@ import { LangProvider } from './lib/i18n';
 import { Spinner, ToastProvider, Empty } from './components/ui';
 import './index.css';
 
+// Lets CSS hide scroll-reveal content only when JS is running (it stays visible otherwise).
+document.documentElement.classList.add('js');
+
 const Landing = lazy(() => import('./pages/Landing'));
 const CustomerApp = lazy(() => import('./pages/customer/CustomerApp'));
 const Kitchen = lazy(() => import('./pages/Kitchen'));

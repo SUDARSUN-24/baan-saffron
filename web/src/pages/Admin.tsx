@@ -8,7 +8,7 @@ import { useLang } from '../lib/i18n';
 import { useLive } from '../lib/realtime';
 import { baht, clock, cx, ago } from '../lib/format';
 import { PinGate, usePin } from '../components/PinGate';
-import { Empty, FoodArt, LangToggle, LiveBadge, Logo, QR, Sheet, Spicy, Spinner, useToast } from '../components/ui';
+import { CountUp, Empty, FoodArt, LangToggle, LiveBadge, Logo, QR, Sheet, Spicy, Spinner, useToast } from '../components/ui';
 
 export default function Admin() {
   return <PinGate role="admin"><AdminScreen /></PinGate>;
@@ -59,8 +59,8 @@ function AdminScreen() {
   ];
 
   return (
-    <div className="min-h-dvh bg-[#f6f1e7]">
-      <header className="no-print sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
+    <div className="paper min-h-dvh">
+      <header className="no-print sticky top-0 z-20 bg-paper/80 backdrop-blur-xl after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-gradient-to-r after:from-saffron after:via-chili after:to-lotus after:opacity-70">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-xl font-semibold">{tx('Owner', 'เจ้าของร้าน')}</span></Link>
           <LiveBadge mode={mode} />
@@ -80,7 +80,7 @@ function AdminScreen() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl p-4 pb-16">
+      <main key={tab} className="mx-auto max-w-6xl p-4 pb-16 animate-[fade-up_.45s_ease-out]">
         {tab === 'overview' && <Overview range={range} setRange={setRange} />}
         {tab === 'menu' && <MenuManager />}
         {tab === 'qr' && <QrCodes />}
@@ -131,13 +131,13 @@ function Overview({ range, setRange }: { range: 'today' | '7d'; setRange: (r: 't
             <LivePill icon="🛎️" label={tx('Open waiter calls', 'การเรียกพนักงาน')} value={s.live.openCalls} alert={s.live.openCalls > 0} />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-            <Stat label={tx('Sales', 'ยอดขาย')} value={baht(s.sales)} sub={tx(`${s.bills} paid bills`, `${s.bills} บิลที่ชำระ`)} big />
-            <Stat label={tx('Orders', 'ออเดอร์')} value={s.orders.toLocaleString()} sub={tx('sent to kitchen', 'ส่งเข้าครัว')} />
-            <Stat label={tx('Avg bill', 'ยอดเฉลี่ยต่อบิล')} value={baht(s.avgOrderValue)} sub={tx('before tips', 'ไม่รวมทิป')} />
-            <Stat label={tx('Avg prep time', 'เวลาเตรียมเฉลี่ย')} value={s.avgPrepMin == null ? '—' : `${s.avgPrepMin} ${tx('min', 'นาที')}`} sub={tx('order → ready', 'สั่ง → พร้อม')} />
-            <Stat label={tx('Tips', 'ทิป')} value={baht(s.tips)} sub={tx(`${baht(s.discounts)} in rewards`, `ส่วนลดรางวัล ${baht(s.discounts)}`)} />
-            <Stat label={tx('Rating', 'คะแนนรีวิว')} value={s.rating.avg == null ? '—' : `${s.rating.avg.toFixed(1)} ★`} sub={tx(`${s.rating.count} reviews`, `${s.rating.count} รีวิว`)} />
+          <div className="stagger grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+            <Stat i={0} icon="💰" accent="from-chili to-lotus" label={tx('Sales', 'ยอดขาย')} value={<CountUp value={s.sales} format={baht} />} sub={tx(`${s.bills} paid bills`, `${s.bills} บิลที่ชำระ`)} big />
+            <Stat i={1} icon="🧾" accent="from-saffron to-chili" label={tx('Orders', 'ออเดอร์')} value={<CountUp value={s.orders} />} sub={tx('sent to kitchen', 'ส่งเข้าครัว')} />
+            <Stat i={2} icon="🍽️" accent="from-turmeric to-saffron" label={tx('Avg bill', 'ยอดเฉลี่ยต่อบิล')} value={<CountUp value={s.avgOrderValue} format={baht} />} sub={tx('before tips', 'ไม่รวมทิป')} />
+            <Stat i={3} icon="⏱️" accent="from-teal to-leaf" label={tx('Avg prep time', 'เวลาเตรียมเฉลี่ย')} value={s.avgPrepMin == null ? '—' : <><CountUp value={s.avgPrepMin} format={(n) => n.toFixed(1)} /> {tx('min', 'นาที')}</>} sub={tx('order → ready', 'สั่ง → พร้อม')} />
+            <Stat i={4} icon="💛" accent="from-lotus to-plum" label={tx('Tips', 'ทิป')} value={<CountUp value={s.tips} format={baht} />} sub={tx(`${baht(s.discounts)} in rewards`, `ส่วนลดรางวัล ${baht(s.discounts)}`)} />
+            <Stat i={5} icon="⭐" accent="from-mango to-turmeric" label={tx('Rating', 'คะแนนรีวิว')} value={s.rating.avg == null ? '—' : <><CountUp value={s.rating.avg} format={(n) => n.toFixed(1)} /> ★</>} sub={tx(`${s.rating.count} reviews`, `${s.rating.count} รีวิว`)} />
           </div>
 
           <section className="card p-4 sm:p-5">
@@ -163,7 +163,7 @@ function Overview({ range, setRange }: { range: 'today' | '7d'; setRange: (r: 't
                       <li key={it.itemId} className="group grid grid-cols-[minmax(7rem,11rem)_1fr] items-center gap-3 text-sm" title={`${L(it.name)}: ${it.qty} · ${baht(it.revenue)}`}>
                         <span className="truncate font-semibold">{L(it.name)}</span>
                         <span className="flex items-center gap-2">
-                          <span className="h-5 rounded-r-[4px] transition-opacity group-hover:opacity-80" style={{ width: `${Math.max(3, (it.qty / max) * 78)}%`, background: SERIES }} />
+                          <span className="h-5 origin-left rounded-r-[4px] transition-opacity group-hover:opacity-80" style={{ width: `${Math.max(3, (it.qty / max) * 78)}%`, background: SERIES, animation: `grow-x .9s cubic-bezier(.2,.8,.2,1) ${s.topItems.indexOf(it) * 80}ms both` }} />
                           <span className="text-xs font-bold whitespace-nowrap tabular">{it.qty} <span className="font-medium text-muted">· {baht(it.revenue)}</span></span>
                         </span>
                       </li>
@@ -210,9 +210,11 @@ function LivePill({ icon, label, value, alert = false }: { icon: string; label: 
   );
 }
 
-function Stat({ label, value, sub, big = false }: { label: string; value: string; sub?: string; big?: boolean }) {
+function Stat({ label, value, sub, big = false, icon, accent, i }: { label: string; value: ReactNode; sub?: string; big?: boolean; icon: string; accent: string; i: number }) {
   return (
-    <div className={cx('card p-4', big && 'col-span-2 md:col-span-1')}>
+    <div style={{ ['--i' as string]: i }} className={cx('card lift relative overflow-hidden p-4', big && 'col-span-2 md:col-span-1')}>
+      <span className={cx('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', accent)} />
+      <span className={cx('absolute top-3.5 right-3.5 grid size-9 place-items-center rounded-xl bg-gradient-to-br text-lg shadow-[0_6px_14px_-6px_rgba(42,26,18,.5)]', accent)} aria-hidden>{icon}</span>
       <p className="text-xs font-semibold text-muted">{label}</p>
       <p className="mt-1 font-display text-[1.7rem] leading-tight font-semibold tabular">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
@@ -278,7 +280,7 @@ function SalesChart({ s, tableView }: { s: StatsView; tableView: boolean }) {
                 className="relative flex h-full flex-1 cursor-default items-end justify-center outline-none"
                 onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}>
                 {hover === i && <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-cocoa/25" />}
-                <div className="relative w-[62%] max-w-6 rounded-t-[4px] transition-opacity" style={{ height: `${(b.value / max) * 100}%`, minHeight: b.value ? 2 : 0, background: SERIES, opacity: hover == null || hover === i ? 1 : 0.55 }}>
+                <div className="relative w-[62%] max-w-6 origin-bottom rounded-t-[4px] transition-opacity" style={{ height: `${(b.value / max) * 100}%`, minHeight: b.value ? 2 : 0, background: SERIES, opacity: hover == null || hover === i ? 1 : 0.55, animation: `grow-y .8s cubic-bezier(.2,.8,.2,1) ${i * 35}ms both` }}>
                   {i === peak && b.value > 0 && hover == null && (
                     <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[0.68rem] font-bold whitespace-nowrap text-ink tabular">{compact(b.value)}</span>
                   )}

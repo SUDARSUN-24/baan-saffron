@@ -134,19 +134,19 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
     <CustomerCtx.Provider value={ctx}>
       <div className="paper min-h-dvh">
         <div className="mx-auto min-h-dvh max-w-md bg-cream/60 pb-36 shadow-[0_0_0_1px_var(--color-line)] sm:my-0">
-          <header className="sticky top-0 z-30 border-b border-line/70 bg-cream/90 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-md">
+          <header className="sticky top-0 z-30 bg-cream/80 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-xl after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-gradient-to-r after:from-saffron after:via-chili after:to-lotus after:opacity-70">
             <div className="flex items-center gap-2 min-[360px]:gap-3">
               <Link to="/" aria-label="Demo home"><Logo size={36} /></Link>
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="truncate font-display text-lg font-semibold">Baan Saffron</p>
                 <LiveBadge mode={mode} />
               </div>
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-sm font-bold text-cream">{t('common.table')} {tableId.slice(1)}</span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-gradient-to-br from-plum to-[#5a2146] px-3 py-1.5 text-sm font-bold text-cream shadow-[0_6px_14px_-8px_rgba(43,19,49,.9)]">{t('common.table')} {tableId.slice(1)}</span>
               <LangToggle />
             </div>
           </header>
 
-          <main className="px-4 pt-4">
+          <main key={tab} className="px-4 pt-4 animate-[fade-up_.4s_ease-out]">
             {tab === 'menu' && <MenuView />}
             {tab === 'orders' && <OrdersView />}
             {tab === 'wait' && <WaitView />}
@@ -156,13 +156,13 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
           {/* Floating actions */}
           <div className="fixed inset-x-0 bottom-[4.6rem] z-30 mx-auto flex max-w-md items-end justify-between gap-3 px-4 pb-[env(safe-area-inset-bottom)]">
             {status === 'open' && (
-              <button onClick={() => setCallOpen(true)} className="btn bg-paper px-4 py-3 text-sm text-ink shadow-lift ring-1 ring-line" aria-label={t('call.title')}>
-                <span aria-hidden>🛎️</span>
+              <button onClick={() => setCallOpen(true)} className="btn bg-paper/90 px-4 py-3 text-sm text-ink shadow-lift ring-1 ring-line backdrop-blur hover:-translate-y-0.5" aria-label={t('call.title')}>
+                <span aria-hidden className={cx(view.calls.some((c) => c.status === 'open') && 'inline-block animate-[bump_1s_ease-in-out_infinite]')}>🛎️</span>
                 {view.calls.some((c) => c.status !== 'resolved') ? (view.calls.some((c) => c.status === 'ack') ? t('call.ack') : t('call.pending')) : t('call.title')}
               </button>
             )}
             {cartCount > 0 && status === 'open' && (
-              <button onClick={() => setCartOpen(true)} className="btn btn-primary flex-1 justify-between py-3.5 shadow-lift animate-pop">
+              <button key={cartCount} onClick={() => setCartOpen(true)} className="btn btn-primary flex-1 justify-between py-3.5 shadow-lift animate-bump">
                 <span className="grid size-7 place-items-center rounded-full bg-white/20 text-sm tabular">{cartCount}</span>
                 <span>{t('cart.view')}</span>
                 <span className="tabular">{baht(cartTotal)}</span>
@@ -170,15 +170,18 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
             )}
           </div>
 
-          <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-line bg-paper/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-            <div className="grid grid-cols-4">
+          <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-line/60 bg-paper/85 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+            <div className="relative grid grid-cols-4">
+              <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-1/4 transition-transform duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
+                style={{ transform: `translateX(${tabs.findIndex((x) => x.id === tab) * 100}%)` }}>
+                <span className="mx-auto block h-full w-[86%] rounded-2xl bg-gradient-to-br from-saffron/25 via-chili/15 to-lotus/20 ring-1 ring-chili/15" />
+              </span>
               {tabs.map((x) => (
                 <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
-                  className={cx('relative flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-bold transition', tab === x.id ? 'text-chili' : 'text-muted')}>
-                  <span className={cx('text-xl transition', tab === x.id ? 'scale-110' : 'grayscale-[60%]')} aria-hidden>{x.icon}</span>
+                  className={cx('relative z-10 flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-bold transition', tab === x.id ? 'text-chili' : 'text-muted')}>
+                  <span className={cx('text-xl transition duration-300', tab === x.id ? '-translate-y-0.5 scale-125' : 'grayscale-[60%]')} aria-hidden>{x.icon}</span>
                   {t(x.label)}
                   {!!x.badge && <span className="absolute top-1.5 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-chili px-1 text-[0.65rem] text-white tabular">{x.badge}</span>}
-                  {tab === x.id && <span className="absolute top-0 h-0.5 w-10 rounded-full bg-chili" />}
                 </button>
               ))}
             </div>

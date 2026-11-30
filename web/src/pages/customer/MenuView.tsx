@@ -4,7 +4,7 @@ import { defaultSelection, resolveOptions, unitPrice } from '../../../../shared/
 import { useLang } from '../../lib/i18n';
 import { cart } from '../../lib/cart';
 import { baht, cx } from '../../lib/format';
-import { FoodArt, Sheet, Spicy, Spinner, useToast } from '../../components/ui';
+import { FoodArt, Sheet, Spicy, Spinner, Steam, useToast } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
 
 export default function MenuView() {
@@ -36,12 +36,17 @@ export default function MenuView() {
   return (
     <div>
       {!ordered && !q && (
-        <section className="relative mb-5 overflow-hidden rounded-[1.6rem] bg-chili p-5 text-cream shadow-lift">
-          <div className="absolute -top-10 -right-8 size-40 rounded-full bg-saffron/40 blur-2xl" />
-          <div className="absolute -bottom-12 left-10 size-32 rounded-full bg-turmeric/30 blur-2xl" />
-          <p className="relative text-sm font-semibold opacity-90">{t('menu.hello')}</p>
-          <h1 className="relative font-display text-[2rem] leading-tight font-semibold">Baan Saffron</h1>
-          <p className="relative mt-2 text-sm leading-relaxed opacity-90">{t('menu.helloSub')}</p>
+        <section className="mesh grain relative mb-5 overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-chili via-[#a8364a] to-plum p-5 pr-24 text-cream shadow-lift animate-rise">
+          <div className="blob -top-16 -right-10 size-48 bg-saffron/70" />
+          <div className="blob -bottom-20 left-0 size-44 bg-lotus/60" style={{ animationDelay: '-8s' }} />
+          <svg viewBox="0 0 64 64" className="absolute -right-6 -bottom-6 size-36 text-turmeric/25 animate-spin-slow" aria-hidden>
+            <g fill="currentColor"><path d="M32 6c7 9 7 19 0 26-7-7-7-17 0-26z" /><path d="M58 32c-9 7-19 7-26 0 7-7 17-7 26 0z" /><path d="M32 58c-7-9-7-19 0-26 7 7 7 17 0 26z" /><path d="M6 32c9-7 19-7 26 0-7 7-17 7-26 0z" /></g>
+          </svg>
+          <span className="absolute top-4 right-5 text-4xl drop-shadow-lg animate-float" aria-hidden>🍛</span>
+          <span className="absolute top-16 right-14 text-2xl animate-float" style={{ animationDelay: '-2s' }} aria-hidden>🌶️</span>
+          <p className="relative text-sm font-semibold text-turmeric">{t('menu.hello')}</p>
+          <h1 className="relative font-display text-[2.1rem] leading-tight font-semibold">Baan Saffron</h1>
+          <p className="relative mt-2 text-sm leading-relaxed text-cream/85">{t('menu.helloSub')}</p>
         </section>
       )}
 
@@ -65,11 +70,14 @@ export default function MenuView() {
       {combos.length > 0 && (
         <section id="sec-combos" className="scroll-mt-32 pt-4">
           <h2 className="mb-3 font-display text-2xl font-semibold">{t('menu.combos')}</h2>
-          <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
-            {combos.map((m) => (
-              <button key={m.id} onClick={() => m.available && setSelected(m)} disabled={!m.available}
-                className="card w-64 shrink-0 snap-start overflow-hidden text-left transition active:scale-[0.98] disabled:opacity-60">
-                <FoodArt item={m} size="lg" className="h-32 w-full" />
+          <div className="no-scrollbar stagger -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-1 pb-3">
+            {combos.map((m, i) => (
+              <button key={m.id} onClick={() => m.available && setSelected(m)} disabled={!m.available} style={{ ['--i' as string]: i }}
+                className="card glow-ring lift group w-64 shrink-0 snap-start overflow-hidden text-left active:scale-[0.98] disabled:opacity-60">
+                <div className="relative overflow-hidden">
+                  <FoodArt item={m} size="lg" className="h-32 w-full transition-transform duration-500 group-hover:scale-105" />
+                  <Steam />
+                </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-display text-lg leading-tight font-semibold">{L(m.name)}</p>
@@ -92,8 +100,8 @@ export default function MenuView() {
           <h2 className="mb-3 flex items-baseline gap-2 font-display text-2xl font-semibold">
             {L(c.name)} <span className="font-sans text-sm font-semibold text-muted">{lang === 'en' ? c.name.th : c.name.en}</span>
           </h2>
-          <ul className="space-y-3">
-            {items.map((m) => <ItemRow key={m.id} item={m} onOpen={() => setSelected(m)} />)}
+          <ul className="stagger space-y-3">
+            {items.map((m, i) => <ItemRow key={m.id} item={m} index={i} onOpen={() => setSelected(m)} />)}
           </ul>
         </section>
       ))}
@@ -105,14 +113,16 @@ export default function MenuView() {
   );
 }
 
-function ItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
+function ItemRow({ item, index, onOpen }: { item: MenuItem; index: number; onOpen: () => void }) {
   const { t, L, lang } = useLang();
   const sold = !item.available;
   return (
-    <li>
+    <li style={{ ['--i' as string]: index }}>
       <button onClick={onOpen} disabled={sold}
-        className={cx('card flex w-full gap-3 p-3 text-left transition active:scale-[0.99]', sold && 'opacity-55')}>
-        <FoodArt item={item} className={cx('size-24 rounded-2xl', sold && 'grayscale')} />
+        className={cx('card lift group flex w-full gap-3 p-3 text-left active:scale-[0.98]', sold && 'opacity-55')}>
+        <span className="relative shrink-0 overflow-hidden rounded-2xl">
+          <FoodArt item={item} className={cx('size-24 rounded-2xl transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3', sold && 'grayscale')} />
+        </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start gap-2">
             <p className="flex-1 leading-tight font-bold">{L(item.name)}</p>
@@ -122,13 +132,13 @@ function ItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
           <p className="mt-1 line-clamp-2 text-xs leading-snug text-cocoa/80">{L(item.desc)}</p>
           <div className="mt-auto flex items-center gap-2 pt-2">
             <span className="font-bold tabular">{baht(item.price)}</span>
-            {item.veg && <span className="rounded-full bg-leaf-soft px-1.5 py-0.5 text-[0.65rem] font-bold text-leaf">🌱 {t('common.veg')}</span>}
-            <Spicy level={item.spicy} />
-            <span className="text-[0.7rem] text-muted">⏱ {item.prepMin} {t('common.min')}</span>
+            {item.veg && <span className="grid size-5 place-items-center rounded-full bg-leaf-soft text-[0.65rem]" title={t('common.veg')} aria-label={t('common.veg')}>🌱</span>}
+            <Spicy level={item.spicy} className="whitespace-nowrap" />
+            <span className="text-[0.7rem] whitespace-nowrap text-muted">⏱ {item.prepMin}′</span>
             <span className="ml-auto">
               {sold
                 ? <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-cream">{t('common.soldOut')}</span>
-                : <span className="grid size-8 place-items-center rounded-full bg-chili text-xl leading-none font-bold text-white" aria-hidden>+</span>}
+                : <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-saffron via-chili to-lotus text-xl leading-none font-bold text-white shadow-[0_6px_14px_-6px_rgba(180,67,47,.9)] transition-transform duration-300 group-hover:rotate-90 group-active:scale-90" aria-hidden>+</span>}
             </span>
           </div>
         </div>
@@ -161,7 +171,11 @@ function ItemSheet({ item, onClose, tableId }: { item: MenuItem | null; onClose:
 
   return (
     <Sheet open onClose={onClose}>
-      <FoodArt item={item} size="xl" className="-mx-5 -mt-12 mb-4 h-52" />
+      <div className="relative -mx-5 -mt-12 mb-4 overflow-hidden">
+        <FoodArt item={item} size="xl" className="h-56 animate-[rise_.5s_ease-out]" />
+        <Steam className="scale-150" />
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-paper to-transparent" />
+      </div>
       <h2 className="font-display text-[1.75rem] leading-tight font-semibold">{L(item.name)}</h2>
       <p className="text-sm text-muted">{lang === 'en' ? item.name.th : item.name.en}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
