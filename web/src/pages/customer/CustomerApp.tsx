@@ -135,13 +135,13 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
       <div className="paper min-h-dvh">
         <div className="mx-auto min-h-dvh max-w-md bg-cream/60 pb-36 shadow-[0_0_0_1px_var(--color-line)] sm:my-0">
           <header className="sticky top-0 z-30 border-b border-line/70 bg-cream/90 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-md">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 min-[360px]:gap-3">
               <Link to="/" aria-label="Demo home"><Logo size={36} /></Link>
               <div className="min-w-0 flex-1 leading-tight">
-                <p className="font-display text-lg font-semibold">Baan Saffron</p>
+                <p className="truncate font-display text-lg font-semibold">Baan Saffron</p>
                 <LiveBadge mode={mode} />
               </div>
-              <span className="rounded-full bg-ink px-3 py-1.5 text-sm font-bold text-cream">{t('common.table')} {tableId.slice(1)}</span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-sm font-bold text-cream">{t('common.table')} {tableId.slice(1)}</span>
               <LangToggle />
             </div>
           </header>

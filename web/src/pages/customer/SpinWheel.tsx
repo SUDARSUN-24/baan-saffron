@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { SPIN_PRIZES } from '../../../../shared/config';
 import { endpoints } from '../../lib/api';
 import { useLang } from '../../lib/i18n';
@@ -17,6 +17,7 @@ export function SpinWheel({ sessionId, disabled, onDone }: { sessionId: string; 
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [won, setWon] = useState<string | null>(null);
+  const pending = useRef<(() => void) | null>(null);
 
   const spin = async () => {
     setSpinning(true);
@@ -25,11 +26,19 @@ export function SpinWheel({ sessionId, disabled, onDone }: { sessionId: string; 
       const jitter = (Math.random() - 0.5) * SEG * 0.6;
       const target = 360 * 6 - (r.prizeIndex * SEG + SEG / 2 + jitter);
       setRotation((cur) => cur - (cur % 360) + target);
-      setTimeout(() => {
+      // Reveal when the wheel stops (transitionend). The timeout covers browsers that skip the
+      // transition, e.g. reduced motion or a background tab.
+      let revealed = false;
+      const reveal = () => {
+        if (revealed) return;
+        revealed = true;
+        pending.current = null;
         setWon(L(r.prize.label));
         setSpinning(false);
         onDone();
-      }, 4300);
+      };
+      pending.current = reveal;
+      setTimeout(reveal, 6000);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Error', 'error');
       setSpinning(false);
@@ -41,7 +50,7 @@ export function SpinWheel({ sessionId, disabled, onDone }: { sessionId: string; 
     <div className="flex flex-col items-center">
       <div className="relative w-full max-w-[17rem]">
         <svg viewBox="0 0 200 200" className="w-full drop-shadow-[0_10px_18px_rgba(42,26,18,.25)]" role="img" aria-label="Prize wheel">
-          <g style={{ transform: `rotate(${rotation}deg)`, transformOrigin: '100px 100px', transition: 'transform 4.2s cubic-bezier(0.12, 0.8, 0.12, 1)' }}>
+          <g onTransitionEnd={() => pending.current?.()} style={{ transform: `rotate(${rotation}deg)`, transformOrigin: '100px 100px', transition: 'transform 4.2s cubic-bezier(0.12, 0.8, 0.12, 1)' }}>
             {SPIN_PRIZES.map((p, i) => {
               const [x1, y1] = pt(i * SEG, 96);
               const [x2, y2] = pt((i + 1) * SEG, 96);

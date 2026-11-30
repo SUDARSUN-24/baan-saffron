@@ -95,7 +95,7 @@ export default function Landing() {
           </div>
           <ol className="space-y-2.5">
             {[
-              [tx('Order', 'สั่ง'), tx('As Table 3, add Butter Chicken Masala (pick a spice level) and a Thai Iced Tea, then place the order.', 'ในโต๊ะ 3 เพิ่มบัตเตอร์ชิกเก้นมาซาลา (เลือกระดับเผ็ด) และชาไทย แล้วกดสั่ง')],
+              [tx('Order', 'สั่ง'), tx('As Table 3, add Butter Chicken Panang (pick a spice level) and a Thai Tea Masala Chai, then send it to the kitchen.', 'ในโต๊ะ 3 เพิ่มแกงพะแนงไก่บัตเตอร์ (เลือกระดับเผ็ด) และชาไทยมาซาลา แล้วกดส่งเข้าครัว')],
               [tx('Kitchen', 'ครัว'), tx('The ticket appears on the kitchen display within a second, with a chime. Tap Start, then Done.', 'ตั๋วขึ้นที่จอครัวภายในหนึ่งวินาทีพร้อมเสียง กด เริ่มทำ แล้ว เสร็จ')],
               [tx('Track', 'ติดตาม'), tx('The guest’s tracker moves Received → Preparing → Ready by itself.', 'หน้าลูกค้าเปลี่ยนสถานะ รับออเดอร์ → กำลังทำ → พร้อมเสิร์ฟ เอง')],
               [tx('Serve', 'เสิร์ฟ'), tx('On the waiter floor, mark it Served. Try “Call waiter” from the phone, too.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว และลองกด “เรียกพนักงาน” จากมือถือ')],
