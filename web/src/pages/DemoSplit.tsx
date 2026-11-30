@@ -42,9 +42,10 @@ export default function DemoSplit() {
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 pt-0 md:flex-row">
         <div className="flex shrink-0 justify-center md:items-center">
-          <div className="relative h-[70dvh] w-[min(390px,100%)] overflow-hidden rounded-[2.6rem] border-[10px] border-black bg-black shadow-2xl md:h-[min(820px,calc(100dvh-5rem))]">
-            <div className="absolute top-1.5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" aria-hidden />
-            <iframe key={table} title={tx('Guest phone', 'มือถือลูกค้า')} src={`/t/${table}`} className="size-full rounded-[2rem] bg-cream" />
+          <div className="flex h-[70dvh] w-[390px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[2.6rem] border-[10px] border-black bg-black shadow-2xl md:h-[min(820px,calc(100dvh-5rem))]">
+            {/* Status bar with the notch, so it never covers the page (iframes get no safe-area inset). */}
+            <div className="flex h-7 shrink-0 items-center justify-center" aria-hidden><div className="h-5 w-24 rounded-full bg-[#1a1a1a]" /></div>
+            <iframe key={table} title={tx('Guest phone', 'มือถือลูกค้า')} src={`/t/${table}`} className="min-h-0 w-full flex-1 rounded-b-[2rem] bg-cream" />
           </div>
         </div>
         <iframe key={right} title={right} src={`/${right}`} className="min-h-[60dvh] flex-1 rounded-2xl bg-kds-bg md:min-h-0" />
