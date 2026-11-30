@@ -20,6 +20,14 @@ The demo data reseeds every night at 04:00 Bangkok time; the owner can also rese
 
 ![Guest phone and kitchen display side by side](docs/screenshots/demo.png)
 
+| Guest menu | Split bill | Mock PromptPay | Receipt |
+|---|---|---|---|
+| ![Guest menu](docs/screenshots/guest-menu.png) | ![Split bill](docs/screenshots/bill-split.png) | ![PromptPay QR](docs/screenshots/pay-promptpay.png) | ![Receipt](docs/screenshots/receipt.png) |
+
+| Owner dashboard | Waiter floor |
+|---|---|
+| ![Owner dashboard](docs/screenshots/admin-overview.png) | ![Waiter floor](docs/screenshots/staff.png) |
+
 ## Features
 
 ### Guest app (`/t/:tableId`, mobile-first)
