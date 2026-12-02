@@ -59,7 +59,7 @@ export function PinGate({ role, dark = false, children }: { role: Role; dark?: b
 
   const name = { kitchen: t('kds.title'), staff: t('staff.title'), admin: 'Owner' }[role];
   return (
-    <div className={cx('mesh grain grid min-h-dvh place-items-center p-6', dark ? 'bg-kds-bg text-kds-text' : 'bg-plum-deep text-cream')}>
+    <main className={cx('mesh grain grid min-h-dvh place-items-center p-6', dark ? 'bg-kds-bg text-kds-text' : 'bg-plum-deep text-cream')}>
       <div className="blob top-[-8rem] left-[-6rem] size-96 bg-chili/70" />
       <div className="blob right-[-8rem] bottom-[-8rem] size-[28rem] bg-saffron/50" style={{ animationDelay: '-7s' }} />
       {!dark && <div className="blob top-1/3 left-1/2 size-72 bg-lotus/40" style={{ animationDelay: '-12s' }} />}
@@ -89,6 +89,6 @@ export function PinGate({ role, dark = false, children }: { role: Role; dark?: b
           {t('pin.demo')}: <span className="tabular">{DEMO_PINS[role]}</span>
         </button>
       </div>
-    </div>
+    </main>
   );
 }
