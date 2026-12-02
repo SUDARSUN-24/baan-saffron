@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /kitchen
+Disallow: /staff
+Disallow: /admin
+Disallow: /receipt/
+Disallow: /review/
+Disallow: /pay/
+
+Sitemap: https://baan-saffron.pages.dev/sitemap.xml
