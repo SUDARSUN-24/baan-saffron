@@ -184,7 +184,7 @@ function DishRibbon() {
   const items = (menu.data?.items ?? []).filter((i) => i.kind === 'item' && !i.hidden);
   const row = items.length ? items : SCENE_DISHES.map((d, i) => ({ id: String(i), emoji: d.emoji, color: d.color, name: d.name, price: d.price }));
   return (
-    <div className="relative z-10 -mt-px overflow-hidden bg-saffron py-4" aria-label="Menu highlights">
+    <section className="relative z-10 -mt-px overflow-hidden bg-saffron py-4" aria-label="Menu highlights">
       <div className="marquee gap-3">
         {[...row, ...row].map((i, n) => (
           <span key={n} className="flex shrink-0 items-center gap-2.5 rounded-full bg-cream/90 py-1.5 pr-4 pl-1.5 text-sm font-bold text-ink shadow-soft">
@@ -195,7 +195,7 @@ function DishRibbon() {
           </span>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 

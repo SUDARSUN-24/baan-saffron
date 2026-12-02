@@ -61,12 +61,13 @@ export default function DemoSplit() {
       <header className="mesh relative flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-2.5">
         <div className="blob -top-24 left-10 size-60 bg-chili/40" />
         <div className="blob -top-28 right-24 size-60 bg-saffron/25" style={{ animationDelay: '-6s' }} />
-        <Link to="/" className="relative flex items-center gap-2.5" aria-label={tx('Back to the start', 'กลับหน้าแรก')}>
+        <Link to="/" className="relative flex items-center gap-2.5">
           <Logo size={30} />
-          <span className="leading-tight">
-            <span className="block font-display text-lg font-semibold">{tx('Live demo', 'เดโมสด')}</span>
-            <span className="hidden text-[0.68rem] font-semibold text-cream/55 sm:block">{tx('Guest phone and staff screen, side by side', 'มือถือลูกค้าและจอพนักงาน ข้างกัน')}</span>
-          </span>
+          <div className="leading-tight">
+            <h1 className="block font-display text-lg font-semibold">{tx('Live demo', 'เดโมสด')}</h1>
+            <span className="hidden text-[0.68rem] font-semibold text-cream/70 sm:block">{tx('Guest phone and staff screen, side by side', 'มือถือลูกค้าและจอพนักงาน ข้างกัน')}</span>
+            <span className="sr-only">{tx(' (back to the start)', ' (กลับหน้าแรก)')}</span>
+          </div>
         </Link>
         <div className="relative ml-auto flex items-center gap-2">
           <label className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 py-1 pr-1 pl-3 text-xs font-semibold text-cream/70">
@@ -89,7 +90,7 @@ export default function DemoSplit() {
         ))}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:gap-5 lg:p-5">
+      <main className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:gap-5 lg:p-5">
         <aside className="no-scrollbar hidden w-[18.5rem] shrink-0 flex-col gap-4 overflow-y-auto lg:flex xl:w-80">
           <Guide steps={steps} step={step} go={go} tx={tx} />
           <ActivityFeed table={table} tx={tx} />
@@ -118,7 +119,7 @@ export default function DemoSplit() {
             {screens.map((s) => seen.has(s) && <ScaledFrame key={s} src={`/${s}`} title={screenName[s]} hidden={screen !== s} />)}
           </Monitor>
         </section>
-      </div>
+      </main>
     </div>
   );
 }

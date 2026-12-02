@@ -72,7 +72,7 @@ function KitchenScreen() {
   return (
     <div className="min-h-dvh bg-kds-bg text-kds-text">
       <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-kds-line bg-kds-bg/95 px-4 py-3 backdrop-blur">
-        <Link to="/" className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-xl font-semibold">{t('kds.title')}</span></Link>
+        <Link to="/" className="flex items-center gap-2"><Logo size={30} /><h1 className="font-display text-xl font-semibold">{t('kds.title')}</h1></Link>
         <span className="font-mono text-2xl font-bold tabular">{clock(serverNow, true)}</span>
         <LiveBadge mode={mode} dark />
         <div className="flex gap-2 text-sm font-bold">
@@ -97,6 +97,7 @@ function KitchenScreen() {
         </div>
       </header>
 
+      <main>
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-3 text-xs text-kds-dim">
         <span><span className="inline-block size-2.5 rounded-sm bg-ok" /> &lt; {KITCHEN_WARN_MIN} {t('common.min')}</span>
         <span><span className="inline-block size-2.5 rounded-sm bg-warn" /> {KITCHEN_WARN_MIN}–{KITCHEN_LATE_MIN} {t('common.min')}</span>
@@ -126,6 +127,7 @@ function KitchenScreen() {
           ))}
         </div>
       )}
+      </main>
     </div>
   );
 }
@@ -161,7 +163,7 @@ function Ticket({ o, now, fresh, act, pin }: { o: KitchenOrder; now: number; fre
         {o.items.map((i) => (
           <li key={i.id}>
             <button disabled={o.status === 'ready'} onClick={() => act(() => endpoints.kitchenItem(pin, i.id, NEXT[i.status] ?? 'preparing'))}
-              className={cx('flex w-full items-start gap-3 px-3 py-2.5 text-left transition hover:bg-kds-line/50 disabled:hover:bg-transparent', i.status === 'ready' && 'opacity-55')}>
+              className={cx('flex w-full items-start gap-3 px-3 py-2.5 text-left transition hover:bg-kds-line/50 disabled:hover:bg-transparent', i.status === 'ready' && 'opacity-80')}>
               <span className="grid min-w-9 place-items-center rounded-lg bg-kds-line py-1 text-lg font-black tabular">{i.qty}</span>
               <span className="min-w-0 flex-1">
                 <span className={cx('block text-lg leading-tight font-bold', i.status === 'ready' && 'line-through')}>{L(i.name)}</span>

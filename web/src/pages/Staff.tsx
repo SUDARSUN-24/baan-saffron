@@ -18,7 +18,7 @@ const STATUS_STYLE: Record<TableStatus, { bg: string; dot: string; icon: string 
   empty: { bg: 'bg-paper border-line text-muted', dot: 'bg-gray-300', icon: '·' },
   ordering: { bg: 'bg-sky-50 border-sky-300 text-sky-900', dot: 'bg-sky-400', icon: '📖' },
   waiting: { bg: 'bg-orange-50 border-orange-300 text-orange-900', dot: 'bg-orange-400', icon: '⏳' },
-  eating: { bg: 'bg-leaf-soft border-leaf/50 text-leaf', dot: 'bg-leaf', icon: '🍽️' },
+  eating: { bg: 'bg-leaf-soft border-leaf/50 text-green-900', dot: 'bg-leaf', icon: '🍽️' },
   needs_bill: { bg: 'bg-chili/10 border-chili text-chili-deep', dot: 'bg-chili', icon: '🧾' },
   paid: { bg: 'bg-violet-50 border-violet-300 text-violet-900', dot: 'bg-violet-400', icon: '✓' },
 };
@@ -56,7 +56,7 @@ function StaffScreen() {
   return (
     <div className="paper min-h-dvh">
       <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 bg-paper/80 px-4 py-3 backdrop-blur-xl after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-gradient-to-r after:from-leaf after:via-saffron after:to-teal after:opacity-70">
-        <Link to="/" className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-xl font-semibold">{t('staff.title')}</span></Link>
+        <Link to="/" className="flex items-center gap-2"><Logo size={30} /><h1 className="font-display text-xl font-semibold">{t('staff.title')}</h1></Link>
         <LiveBadge mode={mode} />
         <div className="ml-auto flex items-center gap-2">
           <button onClick={() => { if (!sound && unlockSound()) chimeCall(); setSound((s) => !s); }} aria-pressed={sound}
@@ -66,6 +66,7 @@ function StaffScreen() {
         </div>
       </header>
 
+      <main>
       {!data ? <div className="grid place-items-center py-32 text-saffron-deep"><Spinner className="size-10" /></div> : (
         <div className="grid gap-5 p-4 lg:grid-cols-[1fr_24rem]">
           <section>
@@ -127,6 +128,7 @@ function StaffScreen() {
           </aside>
         </div>
       )}
+      </main>
 
       <Sheet open={!!table} onClose={() => setSelected(null)} title={table ? `${t('common.table')} ${table.id.slice(1)}` : ''}>
         {table && <TableDetail x={table} onReset={() => act(() => endpoints.resetTable(pin, table.id), `${table.id} ✓`).then(() => setSelected(null))} />}
@@ -146,9 +148,9 @@ function TableTile({ x, now, onOpen, i }: { x: FloorTable; now: number; onOpen: 
         <span className="font-display text-3xl font-semibold text-ink">{x.id}</span>
         <span className="text-xl" aria-hidden>{s.icon}</span>
       </div>
-      <span className="text-xs font-semibold opacity-80">{x.seats} {t('staff.seats')}</span>
+      <span className="text-xs font-semibold opacity-90">{x.seats} {t('staff.seats')}</span>
       <span className="mt-auto pt-2 text-sm font-bold">{t(`t.${x.status}` as TKey)}</span>
-      {x.since && <span className="text-xs opacity-80">{ago(x.since, now, lang)}{x.total > 0 && ` · ${baht(x.total)}`}</span>}
+      {x.since && <span className="text-xs opacity-90">{ago(x.since, now, lang)}{x.total > 0 && ` · ${baht(x.total)}`}</span>}
     </button>
   );
 }
