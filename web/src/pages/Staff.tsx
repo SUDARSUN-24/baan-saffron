@@ -148,7 +148,7 @@ function TableTile({ x, now, onOpen, i }: { x: FloorTable; now: number; onOpen: 
         <span className="font-display text-3xl font-semibold text-ink">{x.id}</span>
         <span className="text-xl" aria-hidden>{s.icon}</span>
       </div>
-      <span className="text-xs font-semibold opacity-90">{x.seats} {t('staff.seats')}</span>
+      <span className="text-xs font-semibold">{x.seats} {t('staff.seats')}</span>
       <span className="mt-auto pt-2 text-sm font-bold">{t(`t.${x.status}` as TKey)}</span>
       {x.since && <span className="text-xs opacity-90">{ago(x.since, now, lang)}{x.total > 0 && ` · ${baht(x.total)}`}</span>}
     </button>

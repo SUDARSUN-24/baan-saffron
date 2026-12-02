@@ -81,6 +81,7 @@ export default function DemoSplit() {
       </header>
 
       {/* Phones: one pane at a time */}
+      <nav className="shrink-0 lg:hidden" aria-label={tx('Screens', 'หน้าจอ')}>
       <div className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 px-3 py-2 lg:hidden" role="tablist">
         {(['guest', ...screens] as Pane[]).map((p) => (
           <button key={p} role="tab" aria-selected={mobilePane === p} onClick={() => { setMobilePane(p); if (p !== 'guest') showScreen(p); }}
@@ -89,6 +90,7 @@ export default function DemoSplit() {
           </button>
         ))}
       </div>
+      </nav>
 
       <main className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:gap-5 lg:p-5">
         <aside className="no-scrollbar hidden w-[18.5rem] shrink-0 flex-col gap-4 overflow-y-auto lg:flex xl:w-80">
