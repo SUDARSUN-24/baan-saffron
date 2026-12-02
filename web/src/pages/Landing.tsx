@@ -16,10 +16,12 @@ export default function Landing() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-plum-deep">
       <Hero />
-      <DishRibbon />
-      <Screens />
-      <HowItWorks />
-      <Walkthrough />
+      <main>
+        <DishRibbon />
+        <Screens />
+        <HowItWorks />
+        <Walkthrough />
+      </main>
       <Footer />
     </div>
   );
