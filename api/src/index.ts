@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
 import { LiveHub } from './hub';
 import { buildSeed } from './seed';
+import { refreshCount, shouldRefresh, STALE_AFTER_MS } from './fresh';
 import {
   getFloor, getItemsByIds, getKitchenOrders, getLiveSession, getMenu, getOpenBill, getSession, getSessionView, getStats,
   loadOrders, syncOrderStatus, toMenuItem, toPart,
@@ -81,6 +82,45 @@ async function reseed(db: D1Database, now = Date.now()) {
   await db.batch(stmts.map((s) => db.prepare(s)));
   return stmts.length;
 }
+
+// Newest guest or staff action. Only columns the seed always sets at or before its own "now"
+// (closed_at and reviews can land a few minutes after it, so they are left out).
+const LAST_ACTIVITY_SQL = `SELECT MAX(t) AS t FROM (
+  SELECT MAX(MAX(created_at, COALESCE(started_at, 0), COALESCE(ready_at, 0), COALESCE(served_at, 0))) AS t FROM orders
+  UNION ALL SELECT MAX(MAX(created_at, COALESCE(ack_at, 0), COALESCE(resolved_at, 0))) FROM waiter_calls
+  UNION ALL SELECT MAX(MAX(started_at, COALESCE(paid_at, 0))) FROM sessions
+  UNION ALL SELECT MAX(paid_at) FROM bill_parts)`;
+
+/** Reseeds the demo when its live floor has gone stale and nobody is using it (see fresh.ts). */
+async function refreshIfStale(c: C) {
+  const db = c.env.DB;
+  const now = Date.now();
+  const seeded = await db.prepare("SELECT value FROM meta WHERE key = 'seeded_at'").first<{ value: string }>();
+  if (!seeded || now - Number(seeded.value) < STALE_AFTER_MS) return; // the common case: one small read
+  const seededAt = Number(seeded.value);
+  const [act, auto] = await db.batch<{ t?: number | null; value?: string }>([
+    db.prepare(LAST_ACTIVITY_SQL),
+    db.prepare("SELECT value FROM meta WHERE key = 'auto_refresh'"),
+  ]);
+  const t = act.results[0]?.t ?? null;
+  const today = bkkDateLabel(now);
+  const refreshedToday = refreshCount(auto.results[0]?.value, today);
+  if (!shouldRefresh({ now, seededAt, lastActivity: t !== null && t > seededAt ? t : null, refreshedToday })) return;
+  // Claim the refresh, so visitors arriving at the same moment don't all reseed.
+  const won = await db.prepare("UPDATE meta SET value = ? WHERE key = 'seeded_at' AND value = ? RETURNING key")
+    .bind(String(now), seeded.value).first();
+  if (!won) return;
+  await reseed(db, now);
+  await db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('auto_refresh', ?)").bind(`${today} ${refreshedToday + 1}`).run();
+  notify(c, ALL_CHANNELS, 'demo.reset');
+}
+
+app.use('*', async (c, next) => {
+  if (c.req.method === 'GET' && !c.req.path.endsWith('/health')) {
+    await refreshIfStale(c).catch((e) => console.error('auto refresh', e));
+  }
+  await next();
+});
 
 // ── public ─────────────────────────────────────────────────────────────────
 app.get('/health', async (c) => {
