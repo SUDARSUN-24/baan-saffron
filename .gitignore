@@ -5,3 +5,5 @@ dist
 *.log
 api/seed.sql
 e2e-shots
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
