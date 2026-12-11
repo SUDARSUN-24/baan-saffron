@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { SPIN_PRIZES } from '../../../../shared/config';
 import { endpoints } from '../../lib/api';
 import { useLang } from '../../lib/i18n';
-import { FerrisWheel, PartyPopper } from 'lucide-react';
 import { Spinner, useToast } from '../../components/ui';
 
 const SEG = 360 / SPIN_PRIZES.length;
@@ -59,29 +58,29 @@ export function SpinWheel({ sessionId, disabled, onDone }: { sessionId: string; 
               const [tx, ty] = pt(mid, 62);
               return (
                 <g key={p.id}>
-                  <path d={`M100 100 L${x1} ${y1} A96 96 0 0 1 ${x2} ${y2} Z`} fill={p.color} stroke="#FFFFFF" strokeWidth="2" />
+                  <path d={`M100 100 L${x1} ${y1} A96 96 0 0 1 ${x2} ${y2} Z`} fill={p.color} stroke="#FFFAF2" strokeWidth="2" />
                   <text x={tx} y={ty} transform={`rotate(${mid} ${tx} ${ty})`} textAnchor="middle" dominantBaseline="middle"
-                    fill="#FFFFFF" fontSize="10.5" fontWeight="600" fontFamily="Kanit, sans-serif">
+                    fill="#FFFAF2" fontSize="10.5" fontWeight="800" fontFamily="Plus Jakarta Sans, IBM Plex Sans Thai, sans-serif">
                     {L(p.label)}
                   </text>
                 </g>
               );
             })}
-            <circle cx="100" cy="100" r="96" fill="none" stroke="#16224A" strokeWidth="4" />
-            {Array.from({ length: 12 }, (_, i) => { const [x, y] = pt(i * 30, 90); return <circle key={i} cx={x} cy={y} r="2.2" fill="#FFFFFF" />; })}
+            <circle cx="100" cy="100" r="96" fill="none" stroke="#2A1A12" strokeWidth="3" />
+            {Array.from({ length: 12 }, (_, i) => { const [x, y] = pt(i * 30, 90); return <circle key={i} cx={x} cy={y} r="2.2" fill="#FFFAF2" />; })}
           </g>
-          <circle cx="100" cy="100" r="17" fill="#16224A" />
-          <circle cx="100" cy="100" r="11" fill="#F2B43C" />
+          <circle cx="100" cy="100" r="17" fill="#2A1A12" />
+          <circle cx="100" cy="100" r="11" fill="#F6C453" />
         </svg>
         <div className="absolute -top-1 left-1/2 -translate-x-1/2" aria-hidden>
-          <svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 34 L2 8 A13 13 0 1 1 26 8 Z" fill="#16224A" /><circle cx="14" cy="11" r="5" fill="#F2B43C" /></svg>
+          <svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 34 L2 8 A13 13 0 1 1 26 8 Z" fill="#2A1A12" /><circle cx="14" cy="11" r="5" fill="#F6C453" /></svg>
         </div>
       </div>
       {won ? (
-        <p className="mt-4 rounded-2xl bg-leaf px-5 py-3 text-center font-bold text-white animate-pop"><PartyPopper className="mr-1.5 inline size-4.5 align-[-3px]" aria-hidden />{t('wait.youWon')}: {won}</p>
+        <p className="mt-4 rounded-2xl bg-leaf px-5 py-3 text-center font-bold text-white animate-pop">🎉 {t('wait.youWon')}: {won}</p>
       ) : (
         <button className="btn btn-saffron mt-4 px-8 text-lg" disabled={disabled || spinning} onClick={spin}>
-          {spinning ? <Spinner /> : <FerrisWheel className="size-4.5" aria-hidden />} {t('wait.spinNow')}
+          {spinning ? <Spinner /> : '🎡'} {t('wait.spinNow')}
         </button>
       )}
     </div>

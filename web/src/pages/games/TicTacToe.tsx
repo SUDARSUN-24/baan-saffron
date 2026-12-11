@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useLang } from '../../lib/i18n';
-import { Flame, Leaf, RefreshCw } from 'lucide-react';
 import { cx } from '../../lib/format';
 
 type Cell = 'P' | 'C' | null;
@@ -78,12 +77,12 @@ export default function TicTacToe() {
       <div className="mx-auto grid max-w-[18rem] grid-cols-3 gap-2.5">
         {board.map((c, i) => (
           <button key={i} onClick={() => play(i)} aria-label={`Cell ${i + 1}${c ? (c === 'P' ? ', you' : ', chef') : ''}`}
-            className={cx('grid aspect-square place-items-center rounded-2xl text-5xl shadow-soft transition', line.includes(i) ? 'bg-marigold' : 'bg-paper ring-1 ring-line', !c && !result && 'hover:bg-sand')}>
-            {c && <span className="animate-pop">{c === 'P' ? <Flame className="size-10 text-tomato" strokeWidth={2.2} aria-hidden /> : <Leaf className="size-10 text-jade-deep" strokeWidth={2.2} aria-hidden />}</span>}
+            className={cx('grid aspect-square place-items-center rounded-2xl text-5xl shadow-soft transition', line.includes(i) ? 'bg-saffron' : 'bg-paper ring-1 ring-line', !c && !result && 'hover:bg-sand')}>
+            {c && <span className="animate-pop">{c === 'P' ? '🌶️' : '🥥'}</span>}
           </button>
         ))}
       </div>
-      <button className="btn btn-ghost mt-4 w-full" onClick={() => setBoard(Array(9).fill(null))}><RefreshCw className="size-4" aria-hidden /> {t('game.again')}</button>
+      <button className="btn btn-ghost mt-4 w-full" onClick={() => setBoard(Array(9).fill(null))}>↻ {t('game.again')}</button>
     </div>
   );
 }

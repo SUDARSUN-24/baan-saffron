@@ -4,7 +4,6 @@ import type { BillPart } from '../../lib/types-extra';
 import { endpoints } from '../../lib/api';
 import { useLang } from '../../lib/i18n';
 import { baht, cx } from '../../lib/format';
-import { Check, CreditCard, Info, Lock, QrCode, RefreshCw } from 'lucide-react';
 import { DemoBanner, QR, Sheet, Spinner, useToast } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
 
@@ -18,8 +17,8 @@ export default function PaymentSheet({ part, onClose }: { part: BillPart | null;
       <div className="mb-4 grid grid-cols-2 rounded-full bg-sand p-1">
         {(['promptpay', 'card'] as const).map((m) => (
           <button key={m} aria-pressed={method === m} onClick={() => setMethod(m)}
-            className={cx('rounded-full py-2.5 text-sm font-bold transition', 'inline-flex items-center justify-center gap-1.5', method === m ? 'bg-navy text-white shadow' : 'text-cocoa')}>
-            {m === 'promptpay' ? <><QrCode className="size-4" aria-hidden /> {t('pay.promptpay')}</> : <><CreditCard className="size-4" aria-hidden /> {t('pay.card')}</>}
+            className={cx('rounded-full py-2.5 text-sm font-bold transition', method === m ? 'bg-ink text-cream shadow' : 'text-cocoa')}>
+            {m === 'promptpay' ? `▦ ${t('pay.promptpay')}` : `💳 ${t('pay.card')}`}
           </button>
         ))}
       </div>
@@ -38,7 +37,7 @@ function usePay(part: BillPart, onPaid: () => void) {
     setBusy(true); setError(null);
     try {
       await endpoints.pay(part.id, body);
-      toast(`${t('pay.success')} · ${baht(part.amount)}`);
+      toast(`✓ ${t('pay.success')} · ${baht(part.amount)}`);
       refresh();
       onPaid();
     } catch (e) {
@@ -79,8 +78,8 @@ function PromptPay({ part, onPaid }: { part: BillPart; onPaid: () => void }) {
       <p className="mx-auto mt-1 max-w-xs text-xs text-muted">{t('pay.scan')}</p>
       {error && <p className="mt-3 text-sm font-semibold text-chili">{error}</p>}
       {expired
-        ? <button className="btn btn-ghost mt-4 w-full" onClick={() => setDeadline(Date.now() + PROMPTPAY_COUNTDOWN_S * 1000)}><RefreshCw className="size-4" aria-hidden /> {t('pay.refresh')}</button>
-        : <button className="btn btn-primary mt-4 w-full py-4" disabled={busy} onClick={() => pay({ method: 'promptpay' })}>{busy ? <><Spinner /> {t('pay.processing')}</> : <><Check className="size-4.5" aria-hidden /> {t('pay.simulate')}</>}</button>}
+        ? <button className="btn btn-ghost mt-4 w-full" onClick={() => setDeadline(Date.now() + PROMPTPAY_COUNTDOWN_S * 1000)}>↻ {t('pay.refresh')}</button>
+        : <button className="btn btn-primary mt-4 w-full py-4" disabled={busy} onClick={() => pay({ method: 'promptpay' })}>{busy ? <><Spinner /> {t('pay.processing')}</> : `✓ ${t('pay.simulate')}`}</button>}
     </div>
   );
 }
@@ -98,8 +97,9 @@ function CardForm({ part, onPaid }: { part: BillPart; onPaid: () => void }) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); void pay({ method: 'card', card: { number, exp, cvc, name } }); }} className="space-y-3">
-      <div className="relative overflow-hidden rounded-3xl border-[5px] border-marigold bg-cobalt p-5 text-white shadow-lift">
-        <p className="text-xs font-semibold opacity-80">Demo card · Baan Saffron</p>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-cocoa to-chili-deep p-5 text-cream shadow-lift">
+        <div className="absolute -right-10 -bottom-12 size-40 rounded-full bg-saffron/25 blur-xl" />
+        <p className="text-xs font-bold tracking-[0.2em] opacity-70">DEMO CARD</p>
         <p className="mt-6 font-mono text-xl tracking-widest tabular">{number || '•••• •••• •••• ••••'}</p>
         <div className="mt-4 flex justify-between text-xs"><span className="uppercase">{name || 'Name'}</span><span className="tabular">{exp || 'MM/YY'}</span></div>
       </div>
@@ -114,11 +114,11 @@ function CardForm({ part, onPaid }: { part: BillPart; onPaid: () => void }) {
       <label className="block"><span className="mb-1 block text-sm font-semibold">{t('pay.name')}</span>
         <input className="input" autoComplete="off" value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} /></label>
       <div className="flex items-start gap-2 rounded-2xl bg-sand/70 p-3 text-xs text-cocoa">
-        <Info className="mt-px size-4 shrink-0 text-cobalt" aria-hidden /><span className="flex-1">{t('pay.testHint')}</span>
-        <button type="button" onClick={fill} className="shrink-0 rounded-full bg-navy px-3 py-1 font-semibold text-white">{t('pay.useTest')}</button>
+        <span aria-hidden>ⓘ</span><span className="flex-1">{t('pay.testHint')}</span>
+        <button type="button" onClick={fill} className="shrink-0 rounded-full bg-ink px-3 py-1 font-bold text-cream">{t('pay.useTest')}</button>
       </div>
       {error && <p className="rounded-xl bg-chili/10 p-3 text-sm font-semibold text-chili" role="alert">{error}</p>}
-      <button className="btn btn-primary w-full py-4" disabled={busy}>{busy ? <><Spinner /> {t('pay.processing')}</> : <><Lock className="size-4" aria-hidden /> {t('pay.payNow', { v: part.amount.toLocaleString() })}</>}</button>
+      <button className="btn btn-primary w-full py-4" disabled={busy}>{busy ? <><Spinner /> {t('pay.processing')}</> : `🔒 ${t('pay.payNow', { v: part.amount.toLocaleString() })}`}</button>
     </form>
   );
 }

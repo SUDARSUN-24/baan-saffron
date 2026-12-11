@@ -5,7 +5,6 @@ import { RESTAURANT } from '../../../shared/config';
 import { endpoints } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { baht, dateLong } from '../lib/format';
-import { ArrowLeft, Mail, Printer, Receipt as ReceiptIcon, Star } from 'lucide-react';
 import { DemoBanner, Empty, LangToggle, Logo, Sheet, Spinner } from '../components/ui';
 
 export default function Receipt() {
@@ -19,7 +18,7 @@ export default function Receipt() {
   const v = q.data;
   const bill = v?.bill;
   if (!v || !bill || bill.status !== 'paid') {
-    return <div className="paper grid min-h-dvh place-items-center"><Empty icon={ReceiptIcon} title={t('receipt.notPaid')} sub={q.error instanceof Error ? q.error.message : undefined}><Link className="btn btn-primary" to="/">Home</Link></Empty></div>;
+    return <div className="paper grid min-h-dvh place-items-center"><Empty icon="🧾" title={t('receipt.notPaid')} sub={q.error instanceof Error ? q.error.message : undefined}><Link className="btn btn-primary" to="/">Home</Link></Empty></div>;
   }
   const lines = v.orders.flatMap((o) => o.items);
   const vat = Math.round(((bill.total - bill.tip) * 7) / 107);
@@ -44,7 +43,7 @@ export default function Receipt() {
   return (
     <div className="paper min-h-dvh px-4 py-6">
       <div className="no-print mx-auto mb-4 flex max-w-md items-center justify-between">
-        <Link to={`/t/${v.session.tableId}`} className="text-sm font-semibold text-cocoa"><ArrowLeft className="mr-1 inline size-4 align-[-3px]" aria-hidden />{t('common.back')}</Link>
+        <Link to={`/t/${v.session.tableId}`} className="text-sm font-semibold text-cocoa">← {t('common.back')}</Link>
         <LangToggle />
       </div>
 
@@ -94,9 +93,9 @@ export default function Receipt() {
       </article>
 
       <div className="no-print mx-auto mt-5 flex max-w-md flex-col gap-3">
-        <button className="btn btn-primary py-4" onClick={() => window.print()}><Printer className="size-4.5" aria-hidden /> {t('receipt.print')}</button>
-        <button className="btn btn-saffron py-4" onClick={() => setEmailOpen(true)}><Mail className="size-4.5" aria-hidden /> {t('receipt.email')}</button>
-        <Link to={`/review/${v.session.id}`} className="btn btn-ghost py-3.5"><Star className="size-4.5" aria-hidden /> {t('bill.review')}</Link>
+        <button className="btn btn-primary py-4" onClick={() => window.print()}>🖨️ {t('receipt.print')}</button>
+        <button className="btn btn-saffron py-4" onClick={() => setEmailOpen(true)}>✉️ {t('receipt.email')}</button>
+        <Link to={`/review/${v.session.id}`} className="btn btn-ghost py-3.5">⭐ {t('bill.review')}</Link>
       </div>
 
       <Sheet open={emailOpen} onClose={() => setEmailOpen(false)} title={t('receipt.emailTitle')}>
@@ -111,7 +110,7 @@ export default function Receipt() {
           </div>
           <pre className="max-h-56 overflow-auto bg-white p-4 font-sans text-xs whitespace-pre-wrap">{emailBody}</pre>
         </div>
-        <a href={mailto} className="btn btn-primary mt-4 w-full py-4"><Mail className="size-4.5" aria-hidden /> {t('receipt.emailOpen')}</a>
+        <a href={mailto} className="btn btn-primary mt-4 w-full py-4">✉️ {t('receipt.emailOpen')}</a>
         <div className="mt-3"><DemoBanner /></div>
       </Sheet>
     </div>
