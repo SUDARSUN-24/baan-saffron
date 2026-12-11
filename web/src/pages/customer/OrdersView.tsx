@@ -1,11 +1,13 @@
 import { useLang, type TKey } from '../../lib/i18n';
 import { clock, cx, baht } from '../../lib/format';
 import type { OrderStatus } from '../../lib/types-extra';
+import { Check, ClipboardList, ConciergeBell, CookingPot, Utensils, type LucideProps } from 'lucide-react';
+import type { ComponentType } from 'react';
 import { Empty } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
 
 const STEPS: OrderStatus[] = ['received', 'preparing', 'ready', 'served'];
-const ICONS: Record<string, string> = { received: '📝', preparing: '🔥', ready: '🛎️', served: '😋' };
+const ICONS: Record<string, ComponentType<LucideProps>> = { received: ClipboardList, preparing: CookingPot, ready: ConciergeBell, served: Utensils };
 
 export default function OrdersView() {
   const { t, L } = useLang();
@@ -13,7 +15,7 @@ export default function OrdersView() {
   const orders = [...view.orders].reverse();
 
   if (!orders.length) {
-    return <Empty icon="🍳" title={t('orders.empty')} sub={t('orders.emptySub')}><button className="btn btn-primary" onClick={() => setTab('menu')}>{t('nav.menu')}</button></Empty>;
+    return <Empty icon={CookingPot} title={t('orders.empty')} sub={t('orders.emptySub')}><button className="btn btn-primary" onClick={() => setTab('menu')}>{t('nav.menu')}</button></Empty>;
   }
 
   return (
@@ -31,20 +33,20 @@ export default function OrdersView() {
                 <p className="font-bold">{t('orders.order')} #{o.number}</p>
                 <p className="text-xs text-muted">{clock(o.createdAt)} · {baht(o.subtotal)}</p>
               </div>
-              <span className={cx('rounded-full px-3 py-1 text-xs font-bold',
+              <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
                 o.status === 'served' ? 'bg-leaf-soft text-leaf' : o.status === 'ready' ? 'bg-saffron text-ink animate-pulse' : 'bg-sand text-cocoa')}>
-                {ICONS[o.status]} {t(`status.${o.status}` as TKey)}
+                {(() => { const I = ICONS[o.status] ?? ClipboardList; return <I className="size-3.5" aria-hidden />; })()} {t(`status.${o.status}` as TKey)}
               </span>
             </div>
             {/* Progress tracker */}
             <ol className="relative flex justify-between px-6 pt-5 pb-3" aria-label="Order progress">
               <div className="absolute top-[2.15rem] right-10 left-10 h-1 rounded-full bg-sand" />
-              <div className="absolute top-[2.15rem] left-10 h-1 rounded-full bg-chili transition-all duration-700" style={{ width: `calc((100% - 5rem) * ${step / 3})` }} />
+              <div className="absolute top-[2.15rem] left-10 h-1 rounded-full bg-jade-deep transition-all duration-700" style={{ width: `calc((100% - 5rem) * ${step / 3})` }} />
               {STEPS.map((s, i) => (
                 <li key={s} className="relative flex w-14 flex-col items-center gap-1.5 text-center" aria-current={i === step ? 'step' : undefined}>
                   <span className={cx('grid size-9 place-items-center rounded-full text-base transition',
-                    i < step ? 'bg-chili text-white' : i === step ? 'bg-chili text-white ring-4 ring-chili/20' : 'bg-sand grayscale')}>
-                    {i < step ? '✓' : ICONS[s]}
+                    i < step ? 'bg-jade-deep text-white' : i === step ? 'bg-cobalt text-white ring-4 ring-cobalt/20' : 'bg-sand text-muted')}>
+                    {(() => { const I = i < step ? Check : ICONS[s]; return <I className="size-4.5" aria-hidden />; })()}
                   </span>
                   <span className={cx('text-[0.65rem] leading-tight font-bold', i <= step ? 'text-ink' : 'text-muted')}>{t(`status.${s}` as TKey)}</span>
                 </li>

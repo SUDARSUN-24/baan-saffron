@@ -9,6 +9,8 @@ import { useLive, type LiveMode } from '../../lib/realtime';
 import { useCart, priceCart } from '../../lib/cart';
 import { baht, cx } from '../../lib/format';
 import { storage } from '../../lib/storage';
+import { Armchair, BookOpen, ConciergeBell, Dices, Droplet, Hand, HeartHandshake, Receipt, Unplug, Utensils, type LucideProps } from 'lucide-react';
+import type { ComponentType } from 'react';
 import { DemoBanner, Empty, LangToggle, LiveBadge, Logo, Sheet, Spinner, useToast } from '../../components/ui';
 import MenuView from './MenuView';
 import CartSheet from './CartSheet';
@@ -75,7 +77,7 @@ export default function CustomerApp() {
   if (!valid) {
     return (
       <div className="paper grid min-h-dvh place-items-center">
-        <Empty icon="🪑" title="We can’t find that table" sub="Scan the QR code on your table again, or pick a table from the demo page.">
+        <Empty icon={Armchair} title="We can’t find that table" sub="Scan the QR code on your table again, or pick a table from the demo page.">
           <Link to="/" className="btn btn-primary">Demo home</Link>
         </Empty>
       </div>
@@ -84,7 +86,7 @@ export default function CustomerApp() {
   if (openError && !session.data) {
     return (
       <div className="paper grid min-h-dvh place-items-center">
-        <Empty icon="📡" title="Can’t reach the restaurant" sub={openError}><button className="btn btn-primary" onClick={open}>{t('common.retry')}</button></Empty>
+        <Empty icon={Unplug} title="Can’t reach the restaurant" sub={openError}><button className="btn btn-primary" onClick={open}>{t('common.retry')}</button></Empty>
       </div>
     );
   }
@@ -112,7 +114,7 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
   if (status === 'closed') {
     return (
       <div className="paper grid min-h-dvh place-items-center">
-        <Empty icon="🙏" title={t('closed.title')} sub={t('closed.sub')}>
+        <Empty icon={HeartHandshake} title={t('closed.title')} sub={t('closed.sub')}>
           <div className="flex flex-col items-center gap-3">
             <button className="btn btn-primary" onClick={reopen}>{t('closed.new')}</button>
             {view.bill?.status === 'paid' && <Link className="text-sm font-semibold text-cocoa underline" to={`/receipt/${view.session.id}`}>{t('bill.receipt')}</Link>}
@@ -123,30 +125,30 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
   }
 
   const ctx: Ctx = { tableId, view, menu, refresh, setTab, openCart: () => setCartOpen(true) };
-  const tabs: { id: Tab; icon: string; label: TKey; badge?: number }[] = [
-    { id: 'menu', icon: '📖', label: 'nav.menu' },
-    { id: 'orders', icon: '🔔', label: 'nav.orders', badge: active },
-    { id: 'wait', icon: '🎲', label: 'nav.wait' },
-    { id: 'bill', icon: '🧾', label: 'nav.bill' },
+  const tabs: { id: Tab; icon: ComponentType<LucideProps>; label: TKey; badge?: number }[] = [
+    { id: 'menu', icon: BookOpen, label: 'nav.menu' },
+    { id: 'orders', icon: ConciergeBell, label: 'nav.orders', badge: active },
+    { id: 'wait', icon: Dices, label: 'nav.wait' },
+    { id: 'bill', icon: Receipt, label: 'nav.bill' },
   ];
 
   return (
     <CustomerCtx.Provider value={ctx}>
       <div className="paper min-h-dvh">
-        <div className="mx-auto min-h-dvh max-w-md bg-cream/60 pb-36 shadow-[0_0_0_1px_var(--color-line)] sm:my-0">
-          <header className="sticky top-0 z-30 bg-cream/80 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-xl after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-gradient-to-r after:from-saffron after:via-chili after:to-lotus after:opacity-70">
+        <div className="mx-auto min-h-dvh max-w-md bg-porcelain pb-36 shadow-[0_0_0_1px_var(--color-line)] sm:my-0">
+          <header className="sticky top-0 z-30 border-b-[5px] border-cobalt bg-enamel px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
             <div className="flex items-center gap-2 min-[360px]:gap-3">
               <Link to="/" aria-label="Demo home"><Logo size={36} /></Link>
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="truncate font-display text-lg font-semibold">Baan Saffron</p>
                 <LiveBadge mode={mode} />
               </div>
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-gradient-to-br from-plum to-[#5a2146] px-3 py-1.5 text-sm font-bold text-cream shadow-[0_6px_14px_-8px_rgba(43,19,49,.9)]">{t('common.table')} {tableId.slice(1)}</span>
+              <span className="shrink-0 whitespace-nowrap rounded-full border-[3px] border-cobalt bg-white px-3 py-1 font-display text-sm font-semibold text-cobalt">{t('common.table')} {tableId.slice(1)}</span>
               <LangToggle />
             </div>
           </header>
 
-          <main key={tab} className="px-4 pt-4 animate-[fade-up_.4s_ease-out]">
+          <main key={tab} className="px-4 pt-4 animate-fade-up">
             {tab === 'menu' && <MenuView />}
             {tab === 'orders' && <OrdersView />}
             {tab === 'wait' && <WaitView />}
@@ -156,8 +158,8 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
           {/* Floating actions */}
           <div className="fixed inset-x-0 bottom-[4.6rem] z-30 mx-auto flex max-w-md items-end justify-between gap-3 px-4 pb-[env(safe-area-inset-bottom)]">
             {status === 'open' && (
-              <button onClick={() => setCallOpen(true)} className="btn bg-paper/90 px-4 py-3 text-sm text-ink shadow-lift ring-1 ring-line backdrop-blur hover:-translate-y-0.5" aria-label={t('call.title')}>
-                <span aria-hidden className={cx(view.calls.some((c) => c.status === 'open') && 'inline-block animate-[bump_1s_ease-in-out_infinite]')}>🛎️</span>
+              <button onClick={() => setCallOpen(true)} className="btn bg-white px-4 py-3 text-sm text-ink shadow-lift ring-1 ring-line hover:bg-sand" aria-label={t('call.title')}>
+                <ConciergeBell aria-hidden className={cx('size-4.5 text-cobalt', view.calls.some((c) => c.status === 'open') && 'animate-[bump_1s_ease-in-out_infinite]')} />
                 {view.calls.some((c) => c.status !== 'resolved') ? (view.calls.some((c) => c.status === 'ack') ? t('call.ack') : t('call.pending')) : t('call.title')}
               </button>
             )}
@@ -170,20 +172,24 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
             )}
           </div>
 
-          <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-line/60 bg-paper/85 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+          <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-line bg-enamel px-2 pb-[env(safe-area-inset-bottom)]">
             <div className="relative grid grid-cols-4">
-              <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-1/4 transition-transform duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
+              <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-1/4 transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)]"
                 style={{ transform: `translateX(${tabs.findIndex((x) => x.id === tab) * 100}%)` }}>
-                <span className="mx-auto block h-full w-[86%] rounded-2xl bg-gradient-to-br from-saffron/25 via-chili/15 to-lotus/20 ring-1 ring-chili/15" />
+                <span className="mx-auto block h-full w-[86%] rounded-2xl bg-jade-soft" />
               </span>
-              {tabs.map((x) => (
-                <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
-                  className={cx('relative z-10 flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-bold transition', tab === x.id ? 'text-chili' : 'text-muted')}>
-                  <span className={cx('text-xl transition duration-300', tab === x.id ? '-translate-y-0.5 scale-125' : 'grayscale-[60%]')} aria-hidden>{x.icon}</span>
-                  {t(x.label)}
-                  {!!x.badge && <span className="absolute top-1.5 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-chili px-1 text-[0.65rem] text-white tabular">{x.badge}</span>}
-                </button>
-              ))}
+              {tabs.map((x) => {
+                const I = x.icon;
+                const on = tab === x.id;
+                return (
+                  <button key={x.id} onClick={() => setTab(x.id)} aria-current={on ? 'page' : undefined}
+                    className={cx('relative z-10 flex flex-col items-center gap-1 py-2.5 text-[0.72rem] font-semibold transition', on ? 'text-navy' : 'text-muted hover:text-ink')}>
+                    <I className={cx('size-5', on && 'text-cobalt')} strokeWidth={on ? 2.2 : 1.8} aria-hidden />
+                    {t(x.label)}
+                    {!!x.badge && <span className="absolute top-1.5 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-tomato px-1 text-[0.65rem] font-bold text-white tabular">{x.badge}</span>}
+                  </button>
+                );
+              })}
             </div>
           </nav>
         </div>
@@ -199,11 +205,11 @@ function CallWaiterSheet({ open, onClose }: { open: boolean; onClose: () => void
   const { view, refresh } = useCustomer();
   const toast = useToast();
   const [busy, setBusy] = useState<CallReason | null>(null);
-  const reasons: { id: CallReason; icon: string; label: TKey }[] = [
-    { id: 'water', icon: '💧', label: 'call.water' },
-    { id: 'cutlery', icon: '🥄', label: 'call.cutlery' },
-    { id: 'help', icon: '🙋', label: 'call.help' },
-    { id: 'bill', icon: '🧾', label: 'call.bill' },
+  const reasons: { id: CallReason; icon: ComponentType<LucideProps>; label: TKey }[] = [
+    { id: 'water', icon: Droplet, label: 'call.water' },
+    { id: 'cutlery', icon: Utensils, label: 'call.cutlery' },
+    { id: 'help', icon: Hand, label: 'call.help' },
+    { id: 'bill', icon: Receipt, label: 'call.bill' },
   ];
   const send = async (reason: CallReason) => {
     setBusy(reason);
@@ -221,14 +227,17 @@ function CallWaiterSheet({ open, onClose }: { open: boolean; onClose: () => void
     <Sheet open={open} onClose={onClose} title={t('call.title')}>
       <p className="mb-4 text-sm text-muted">{t('call.sub')}</p>
       <div className="grid grid-cols-2 gap-3">
-        {reasons.map((r) => (
-          <button key={r.id} onClick={() => send(r.id)} disabled={!!busy}
-            className={cx('card flex flex-col items-center gap-2 py-5 font-bold transition active:scale-95', pending.has(r.id) && 'ring-2 ring-saffron')}>
-            <span className="text-4xl" aria-hidden>{busy === r.id ? <Spinner /> : r.icon}</span>
-            {t(r.label)}
-            {pending.has(r.id) && <span className="text-xs font-semibold text-saffron-deep">{pending.get(r.id) === 'ack' ? t('call.ack') : t('call.pending')}</span>}
-          </button>
-        ))}
+        {reasons.map((r) => {
+          const I = r.icon;
+          return (
+            <button key={r.id} onClick={() => send(r.id)} disabled={!!busy}
+              className={cx('card flex flex-col items-center gap-2 py-5 font-semibold transition hover:border-cobalt active:translate-y-px', pending.has(r.id) && 'border-marigold ring-2 ring-marigold')}>
+              <span className="grid size-12 place-items-center rounded-full border-[3px] border-cobalt text-cobalt" aria-hidden>{busy === r.id ? <Spinner /> : <I className="size-5" />}</span>
+              {t(r.label)}
+              {pending.has(r.id) && <span className="text-xs font-semibold text-saffron-deep">{pending.get(r.id) === 'ack' ? t('call.ack') : t('call.pending')}</span>}
+            </button>
+          );
+        })}
       </div>
       <div className="mt-5"><DemoBanner /></div>
     </Sheet>

@@ -1,8 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useLang } from '../../lib/i18n';
 import { cx } from '../../lib/format';
+import { RefreshCw, Carrot, Cherry, Citrus, Egg, Fish, Flame, Leaf, Wheat, type LucideProps } from 'lucide-react';
+import type { ComponentType } from 'react';
+import { Flower } from '../../components/ui';
 
-const SPICES = ['🌶️', '🧄', '🧅', '🥥', '🍋', '🌿', '🫚', '⭐'];
+const SPICES = ['chili', 'lime', 'basil', 'cherry', 'rice', 'egg', 'fish', 'carrot'];
+const FACE: Record<string, [ComponentType<LucideProps>, string]> = {
+  chili: [Flame, 'text-tomato'], lime: [Citrus, 'text-jade-deep'], basil: [Leaf, 'text-leaf'], cherry: [Cherry, 'text-chili-deep'],
+  rice: [Wheat, 'text-saffron-deep'], egg: [Egg, 'text-cobalt'], fish: [Fish, 'text-cobalt-deep'], carrot: [Carrot, 'text-[#c2561d]'],
+};
+function Face({ name }: { name: string }) {
+  const [I, c] = FACE[name] ?? [Leaf, 'text-ink'];
+  return <I className={cx('size-7', c)} strokeWidth={2} aria-hidden />;
+}
 
 interface Card { id: number; face: string; matched: boolean }
 function deal(): Card[] {
@@ -58,8 +69,8 @@ export default function MemoryGame() {
             <button key={c.id} onClick={() => flip(i)} aria-label={up ? c.face : 'Hidden card'}
               className="aspect-square [perspective:600px]">
               <span className={cx('relative block size-full transition-transform duration-300 [transform-style:preserve-3d]', up && '[transform:rotateY(180deg)]')}>
-                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-chili text-2xl text-turmeric shadow-soft [backface-visibility:hidden]">✿</span>
-                <span className={cx('absolute inset-0 grid place-items-center rounded-2xl text-3xl shadow-soft [backface-visibility:hidden] [transform:rotateY(180deg)]', c.matched ? 'bg-leaf-soft' : 'bg-paper ring-2 ring-saffron')}>{c.face}</span>
+                <span className="absolute inset-0 grid place-items-center rounded-2xl border-[4px] border-white bg-cobalt shadow-soft [backface-visibility:hidden]"><svg viewBox="-12 -12 24 24" className="size-7" aria-hidden><Flower x={0} y={0} r={10} fill="#FFFFFF" /></svg></span>
+                <span className={cx('absolute inset-0 grid place-items-center rounded-2xl text-3xl shadow-soft [backface-visibility:hidden] [transform:rotateY(180deg)]', c.matched ? 'bg-leaf-soft' : 'bg-paper ring-2 ring-cobalt')}><Face name={c.face} /></span>
               </span>
             </button>
           );
@@ -71,7 +82,7 @@ export default function MemoryGame() {
           <p className="text-sm opacity-90">{moves} {t('game.moves').toLowerCase()} · {secs}s</p>
         </div>
       )}
-      <button className="btn btn-ghost mt-4 w-full" onClick={reset}>↻ {t('game.again')}</button>
+      <button className="btn btn-ghost mt-4 w-full" onClick={reset}><RefreshCw className="size-4" aria-hidden /> {t('game.again')}</button>
     </div>
   );
 }

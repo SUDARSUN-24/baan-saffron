@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes, Link } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LangProvider } from './lib/i18n';
 import { Spinner, ToastProvider, Empty } from './components/ui';
+import { UtensilsCrossed } from 'lucide-react';
 import './index.css';
 
 // Lets CSS hide scroll-reveal content only when JS is running (it stays visible otherwise).
@@ -24,13 +25,13 @@ const queryClient = new QueryClient({
 });
 
 function Fallback() {
-  return <div className="grid min-h-dvh place-items-center text-saffron-deep"><Spinner className="size-8" /></div>;
+  return <div className="grid min-h-dvh place-items-center text-cobalt"><Spinner className="size-8" /></div>;
 }
 
 function NotFound() {
   return (
     <div className="paper grid min-h-dvh place-items-center">
-      <Empty icon="🍽️" title="This page isn’t on the menu" sub="Head back to the start to try the demo.">
+      <Empty icon={UtensilsCrossed} title="This page isn’t on the menu" sub="Head back to the start to try the demo.">
         <Link to="/" className="btn btn-primary">Go to the start</Link>
       </Empty>
     </div>

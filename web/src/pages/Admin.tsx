@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight, EyeOff, Info, LayoutDashboard, Leaf, Lock, Pencil, Plus, Printer, QrCode, RotateCcw, Search, Star, UtensilsCrossed } from 'lucide-react';
+import { ArrowUpRight, EyeOff, TriangleAlert, Info, LayoutDashboard, Leaf, Lock, Pencil, Plus, Printer, QrCode, RotateCcw, Search, Star, UtensilsCrossed } from 'lucide-react';
 import { TABLE_IDS } from '../../../shared/config';
 import type { Category, L10n, MenuItem, PayMethod, StatsView } from '../lib/types-extra';
 import { ApiError, endpoints } from '../lib/api';
@@ -9,7 +9,7 @@ import { useLang } from '../lib/i18n';
 import { useLive } from '../lib/realtime';
 import { baht, clock, cx, ago } from '../lib/format';
 import { PinGate, usePin } from '../components/PinGate';
-import { CountUp, Empty, FoodArt, LiveBadge, Logo, QR, Sheet, Spicy, Spinner, useToast } from '../components/ui';
+import { Empty, FoodArt, LiveBadge, Logo, QR, Sheet, Spicy, Spinner, useToast } from '../components/ui';
 import { ConsoleLang, Segmented, ToolButton, useTx, type Icon } from '../components/console';
 
 export default function Admin() {
@@ -169,7 +169,7 @@ function Overview({ range, setRange }: { range: 'today' | '7d'; setRange: (r: 't
           options={[{ id: 'today', label: tx('Today', 'วันนี้') }, { id: '7d', label: tx('7 days', '7 วัน') }]} />
       </PageHeader>
 
-      {!s ? (q.error ? <Empty icon="⚠️" title={q.error instanceof ApiError ? q.error.message : 'Error'} /> : <div className="grid place-items-center py-24 text-saffron-deep"><Spinner className="size-8" /></div>) : (
+      {!s ? (q.error ? <Empty icon={TriangleAlert} title={q.error instanceof ApiError ? q.error.message : 'Error'} /> : <div className="grid place-items-center py-24 text-saffron-deep"><Spinner className="size-8" /></div>) : (
         <div className="space-y-5">
           {/* Right now */}
           <div className="panel flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-sm">
@@ -181,12 +181,12 @@ function Overview({ range, setRange }: { range: 'today' | '7d'; setRange: (r: 't
 
           {/* Key numbers */}
           <div className="panel grid grid-cols-2 md:grid-cols-4">
-            <Kpi label={tx('Sales', 'ยอดขาย')} value={<CountUp value={s.sales} format={baht} />}
+            <Kpi label={tx('Sales', 'ยอดขาย')} value={baht(s.sales)}
               sub={tx(`${s.bills} paid bills · ${baht(s.tips)} tips`, `${s.bills} บิล · ทิป ${baht(s.tips)}`)} className="border-b border-con-line md:border-b-0" />
-            <Kpi label={tx('Orders', 'ออเดอร์')} value={<CountUp value={s.orders} />} sub={tx('sent to the kitchen', 'ส่งเข้าครัว')} className="border-b border-l border-con-line md:border-b-0" />
-            <Kpi label={tx('Average bill', 'ยอดเฉลี่ยต่อบิล')} value={<CountUp value={s.avgOrderValue} format={baht} />}
+            <Kpi label={tx('Orders', 'ออเดอร์')} value={s.orders} sub={tx('sent to the kitchen', 'ส่งเข้าครัว')} className="border-b border-l border-con-line md:border-b-0" />
+            <Kpi label={tx('Average bill', 'ยอดเฉลี่ยต่อบิล')} value={baht(s.avgOrderValue)}
               sub={tx(`before tips · ${baht(s.discounts)} rewards`, `ไม่รวมทิป · ส่วนลด ${baht(s.discounts)}`)} className="md:border-l md:border-con-line" />
-            <Kpi label={tx('Average prep time', 'เวลาเตรียมเฉลี่ย')} value={s.avgPrepMin == null ? '—' : <><CountUp value={s.avgPrepMin} format={(n) => n.toFixed(1)} /> <span className="text-base font-semibold text-con-muted">{tx('min', 'นาที')}</span></>}
+            <Kpi label={tx('Average prep time', 'เวลาเตรียมเฉลี่ย')} value={s.avgPrepMin == null ? '—' : <>{s.avgPrepMin.toFixed(1)} <span className="text-base font-semibold text-con-muted">{tx('min', 'นาที')}</span></>}
               sub={tx('from order to ready', 'จากสั่งถึงพร้อมเสิร์ฟ')} className="border-l border-con-line" />
           </div>
 
@@ -457,7 +457,7 @@ function MenuManager() {
         ))}
       </div>
 
-      {!groups.length && <div className="panel"><Empty icon="🔍" title={filter === 'soldout' && !needle ? tx('Nothing is sold out', 'ไม่มีเมนูที่หมด') : tx('No dishes match', 'ไม่พบเมนู')} /></div>}
+      {!groups.length && <div className="panel"><Empty icon={Search} title={filter === 'soldout' && !needle ? tx('Nothing is sold out', 'ไม่มีเมนูที่หมด') : tx('No dishes match', 'ไม่พบเมนู')} /></div>}
       <div className="space-y-5">
         {groups.map((g) => (
           <section key={g.id} className="panel overflow-hidden">
@@ -598,7 +598,7 @@ function ItemForm({ item, categories, onDone }: { item: MenuItem | null; categor
         <div className={cx(field, 'sm:col-span-3')}>{tx('Spice level', 'ระดับความเผ็ด')}
           <div className="mt-1">
             <Segmented label={tx('Spice level', 'ระดับความเผ็ด')} value={String(f.spicy)} onChange={(v) => set('spicy', Number(v))}
-              options={[0, 1, 2, 3].map((n) => ({ id: String(n), label: n ? '🌶️'.repeat(n) : tx('None', 'ไม่เผ็ด') }))} />
+              options={[0, 1, 2, 3].map((n) => ({ id: String(n), label: [tx('None', 'ไม่เผ็ด'), tx('Mild', 'น้อย'), tx('Medium', 'กลาง'), tx('Hot', 'มาก')][n] }))} />
           </div>
         </div>
       </fieldset>

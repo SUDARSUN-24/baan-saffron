@@ -36,12 +36,12 @@ export const TZ_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 export interface SpinPrize { id: string; label: L10n; kind: CouponKind | 'points'; value: number; weight: number; color: string }
 export const SPIN_PRIZES: SpinPrize[] = [
-  { id: 'drink', label: { en: 'Free drink', th: 'เครื่องดื่มฟรี' }, kind: 'free_drink', value: 110, weight: 26, color: '#E8A33D' },
-  { id: 'pct10', label: { en: '10% off', th: 'ลด 10%' }, kind: 'percent', value: 10, weight: 18, color: '#B4432F' },
-  { id: 'dessert', label: { en: 'Free dessert', th: 'ของหวานฟรี' }, kind: 'free_dessert', value: 150, weight: 14, color: '#7A8B3E' },
-  { id: 'baht50', label: { en: '฿50 off', th: 'ลด ฿50' }, kind: 'amount', value: 50, weight: 18, color: '#D9672E' },
-  { id: 'points', label: { en: '+30 points', th: '+30 แต้ม' }, kind: 'points', value: 30, weight: 14, color: '#5C3A2E' },
-  { id: 'pct5', label: { en: '5% off', th: 'ลด 5%' }, kind: 'percent', value: 5, weight: 10, color: '#C98B2B' },
+  { id: 'drink', label: { en: 'Free drink', th: 'เครื่องดื่มฟรี' }, kind: 'free_drink', value: 110, weight: 26, color: '#1F3F8F' },
+  { id: 'pct10', label: { en: '10% off', th: 'ลด 10%' }, kind: 'percent', value: 10, weight: 18, color: '#C8322B' },
+  { id: 'dessert', label: { en: 'Free dessert', th: 'ของหวานฟรี' }, kind: 'free_dessert', value: 150, weight: 14, color: '#2C7A5F' },
+  { id: 'baht50', label: { en: '฿50 off', th: 'ลด ฿50' }, kind: 'amount', value: 50, weight: 18, color: '#16224A' },
+  { id: 'points', label: { en: '+30 points', th: '+30 แต้ม' }, kind: 'points', value: 30, weight: 14, color: '#A1271F' },
+  { id: 'pct5', label: { en: '5% off', th: 'ลด 5%' }, kind: 'percent', value: 5, weight: 10, color: '#2C7A5F' },
 ];
 
 export const DEMO_PINS = { kitchen: '1111', staff: '2222', admin: '9999' } as const;

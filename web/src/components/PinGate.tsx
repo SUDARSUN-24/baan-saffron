@@ -59,17 +59,14 @@ export function PinGate({ role, dark = false, children }: { role: Role; dark?: b
 
   const name = { kitchen: t('kds.title'), staff: t('staff.title'), admin: 'Owner' }[role];
   return (
-    <main className={cx('mesh grain grid min-h-dvh place-items-center p-6', dark ? 'bg-kds-bg text-kds-text' : 'bg-plum-deep text-cream')}>
-      <div className="blob top-[-8rem] left-[-6rem] size-96 bg-chili/70" />
-      <div className="blob right-[-8rem] bottom-[-8rem] size-[28rem] bg-saffron/50" style={{ animationDelay: '-7s' }} />
-      {!dark && <div className="blob top-1/3 left-1/2 size-72 bg-lotus/40" style={{ animationDelay: '-12s' }} />}
-      <div className="relative z-10 w-full max-w-xs rounded-[2rem] border border-white/10 bg-white/5 p-6 text-center shadow-2xl backdrop-blur-xl animate-rise">
+    <main className={cx('grid min-h-dvh place-items-center p-6', dark ? 'bg-kds-bg text-kds-text' : 'bg-porcelain text-ink')}>
+      <div className={cx('w-full max-w-xs rounded-[2rem] p-6 text-center animate-rise', dark ? 'border border-kds-line bg-kds-col' : 'border-[5px] border-cobalt bg-enamel shadow-lift')}>
         <Logo size={56} className="mx-auto" />
         <h1 className="mt-4 font-display text-3xl font-semibold">{name}</h1>
-        <p className="mt-1 text-sm text-cream/60">{t('pin.title')}</p>
+        <p className={cx('mt-1 text-sm', dark ? 'text-kds-dim' : 'text-muted')}>{t('pin.title')}</p>
         <div className={cx('my-6 flex justify-center gap-3', error && 'animate-[pop_.3s]')} aria-live="polite">
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className={cx('size-4 rounded-full border-2 transition', error ? 'border-chili bg-chili' : entry.length > i ? 'scale-110 border-saffron bg-saffron shadow-[0_0_12px_rgba(232,163,61,.8)]' : 'border-cream/30')} />
+            <span key={i} className={cx('size-4 rounded-full border-2 transition', error ? 'border-chili bg-chili' : entry.length > i ? 'border-marigold bg-marigold' : dark ? 'border-white/30' : 'border-steel-light')} />
           ))}
         </div>
         {error && <p className="-mt-3 mb-3 text-sm font-semibold text-chili">{t('pin.wrong')}</p>}
@@ -80,12 +77,12 @@ export function PinGate({ role, dark = false, children }: { role: Role; dark?: b
                 key={i}
                 disabled={busy}
                 onClick={() => setEntry((v) => (d === '⌫' ? v.slice(0, -1) : v.length < 4 ? v + d : v))}
-                className="h-16 rounded-2xl border border-white/10 bg-white/10 text-2xl font-bold text-cream transition hover:bg-white/20 active:scale-90"
+                className={cx('h-16 rounded-full font-display text-2xl font-semibold transition active:translate-y-px', dark ? 'bg-kds-card text-kds-text hover:bg-kds-line' : 'border-[3px] border-line bg-white text-ink hover:border-cobalt hover:text-cobalt')}
                 aria-label={d === '⌫' ? 'Delete' : d}
               >{d}</button>
             ))}
         </div>
-        <button onClick={() => setEntry(DEMO_PINS[role])} className="mt-6 text-sm font-semibold text-turmeric underline decoration-dotted underline-offset-4">
+        <button onClick={() => setEntry(DEMO_PINS[role])} className={cx('mt-6 text-sm font-semibold underline decoration-dotted underline-offset-4', dark ? 'text-marigold' : 'text-cobalt')}>
           {t('pin.demo')}: <span className="tabular">{DEMO_PINS[role]}</span>
         </button>
       </div>

@@ -1,369 +1,470 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { DEMO_PINS, TEST_CARD } from '../../../shared/config';
+import {
+  ArrowRight, ChartColumn, ChefHat, Columns2, ConciergeBell, CreditCard, Database, KeyRound, Play, RadioTower, RotateCcw, Smartphone, Zap,
+  type LucideProps,
+} from 'lucide-react';
+import { DEMO_PINS, TABLE_IDS, TEST_CARD } from '../../../shared/config';
 import { endpoints } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { baht, cx } from '../lib/format';
-import { CountUp, FoodArt, LangToggle, Logo, Reveal, Spinner, Steam, useToast } from '../components/ui';
+import { FlowerBand, FoodArt, LangToggle, Logo, Spinner, useToast } from '../components/ui';
 
-function useTx() {
+type Tx = (en: string, th: string) => string;
+function useTx(): Tx {
   const { lang } = useLang();
-  return (en: string, th: string) => (lang === 'th' ? th : en);
+  return (en, th) => (lang === 'th' ? th : en);
 }
 
+/** The looping story the carrier tells: 0 sent, 1 cooking, 2 ready on the floor, 3 the sale lands. */
+function useOrderLoop(ms = 2400) {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setT((x) => x + 1), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return { phase: t % 4, round: Math.floor(t / 4) };
+}
+
+const FALLBACK_DISHES = [
+  { id: 'a', color: '#E07B3C', name: { en: 'Butter Chicken Panang', th: 'พะแนงไก่บัตเตอร์' }, price: 299 },
+  { id: 'b', color: '#F0B35A', name: { en: 'Mango Lassi', th: 'ลัสซี่มะม่วง' }, price: 119 },
+  { id: 'c', color: '#D9672E', name: { en: 'Pad Thai Makhani', th: 'ผัดไทยมาคานี' }, price: 279 },
+];
+type Dish = (typeof FALLBACK_DISHES)[number];
+
 export default function Landing() {
+  const loop = useOrderLoop();
+  const menu = useQuery({ queryKey: ['menu'], queryFn: endpoints.menu, staleTime: 60_000 });
+  const items = (menu.data?.items ?? []).filter((i) => i.kind === 'item' && !i.hidden && i.available);
+  const popular = [...items.filter((i) => i.popular), ...items.filter((i) => !i.popular)].slice(0, 3);
+  const dishes: Dish[] = popular.length === 3 ? popular : FALLBACK_DISHES;
+  const dish = dishes[loop.round % dishes.length];
+
   return (
-    <div className="min-h-dvh overflow-x-clip bg-plum-deep">
-      <Hero />
-      <main>
-        <DishRibbon />
-        <Screens />
-        <HowItWorks />
-        <Walkthrough />
-      </main>
+    <div className="min-h-dvh overflow-x-clip bg-porcelain text-ink">
+      <Carrier phase={loop.phase} dishes={dishes} dish={dish} />
+      <Base />
+      <Tour />
       <Footer />
     </div>
   );
 }
 
-// ── Hero ─────────────────────────────────────────────────────────────────────
-function Hero() {
+// ── The carrier: handle and rails, the lid, four tiers ──────────────────────
+function Carrier({ phase, dishes, dish }: { phase: number; dishes: Dish[]; dish: Dish }) {
   const tx = useTx();
-  return (
-    <header className="mesh grain relative text-cream">
-      <div className="blob top-[-10rem] left-[-8rem] size-[34rem] bg-chili" />
-      <div className="blob top-[4rem] right-[-10rem] size-[30rem] bg-saffron" style={{ animationDelay: '-6s' }} />
-      <div className="blob bottom-[-14rem] left-[30%] size-[32rem] bg-lotus/80" style={{ animationDelay: '-11s' }} />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgb(22_10_26/.55)_70%)]" />
+  const frame = useRef<HTMLDivElement>(null);
+  const r0 = useRef<HTMLDivElement>(null);
+  const r1 = useRef<HTMLDivElement>(null);
+  const r2 = useRef<HTMLDivElement>(null);
+  const r3 = useRef<HTMLDivElement>(null);
+  const [tops, setTops] = useState<number[]>([]);
 
-      <nav className="relative z-10 mx-auto flex max-w-6xl items-center gap-3 px-4 py-5">
-        <Logo size={40} className="drop-shadow-[0_4px_14px_rgba(232,163,61,.5)]" />
-        <span className="leading-none">
-          <span className="block font-display text-xl font-semibold">Baan Saffron</span>
-          <span className="block text-[0.66rem] font-semibold tracking-[0.22em] text-cream/60 uppercase">{tx('Restaurant OS · live demo', 'ระบบร้านอาหาร · เดโมสด')}</span>
-        </span>
-        <div className="ml-auto flex items-center gap-2">
-          <Link to="/demo" className="hidden rounded-full border border-cream/20 px-4 py-2 text-sm font-bold text-cream/90 backdrop-blur transition hover:bg-cream/10 sm:block">⧉ {tx('Split view', 'แบ่งจอ')}</Link>
-          <LangToggle dark />
-        </div>
-      </nav>
-
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pt-6 pb-20 lg:grid-cols-[1.05fr_1fr] lg:pt-12 lg:pb-28">
-        <div className="stagger">
-          <p style={{ ['--i' as string]: 0 }} className="inline-flex items-center gap-2 rounded-full border border-cream/15 bg-cream/5 px-3 py-1.5 text-xs font-bold text-turmeric backdrop-blur">
-            <span className="relative flex size-2"><span className="absolute size-full animate-ping rounded-full bg-emerald-400 opacity-70" /><span className="relative size-2 rounded-full bg-emerald-400" /></span>
-            {tx('Live on Cloudflare · mock payments only', 'ออนไลน์บน Cloudflare · ชำระเงินจำลองเท่านั้น')}
-          </p>
-          <h1 style={{ ['--i' as string]: 1 }} className="mt-5 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-tight sm:text-[4.2rem]">
-            {tx('Scan. Order.', 'สแกน สั่ง')}<br />
-            {tx('Cook. Pay.', 'ปรุง จ่าย')} <span className="shimmer-text inline-block pr-3 whitespace-nowrap italic">{tx('All live.', 'สด ๆ')}</span>
-          </h1>
-          <p style={{ ['--i' as string]: 2 }} className="mt-5 max-w-xl text-lg leading-relaxed text-cream/75">
-            {tx(
-              'The whole restaurant on four screens. A guest orders from Table 3, the kitchen hears a chime, the waiter gets the call, and the owner sees the sale land, in the same second.',
-              'ร้านอาหารทั้งร้านในสี่หน้าจอ ลูกค้าสั่งจากโต๊ะ 3 ครัวได้ยินเสียงแจ้งเตือน พนักงานได้รับการเรียก และเจ้าของเห็นยอดขายเข้ามา ในวินาทีเดียวกัน',
-            )}
-          </p>
-          <div style={{ ['--i' as string]: 3 }} className="mt-8 flex flex-wrap gap-3">
-            <Link to="/demo" className="btn btn-saffron px-6 py-3.5 text-base">▶ {tx('Watch an order flow', 'ดูออเดอร์วิ่งสด')}</Link>
-            <Link to="/t/T3" className="btn border border-cream/25 bg-cream/5 px-6 py-3.5 text-base text-cream backdrop-blur hover:bg-cream/15">📱 {tx('Be Table 3', 'เป็นลูกค้าโต๊ะ 3')}</Link>
-          </div>
-          <div style={{ ['--i' as string]: 4 }} className="mt-8 flex flex-wrap gap-2 text-xs font-semibold text-cream/60">
-            {['React 19', 'Cloudflare Pages', 'Workers · Hono', 'D1 SQLite', 'Durable Objects', 'WebSockets'].map((x) => (
-              <span key={x} className="rounded-full border border-cream/10 bg-cream/5 px-2.5 py-1">{x}</span>
-            ))}
-          </div>
-        </div>
-        <LiveScene />
-      </div>
-
-      {/* Scalloped edge into the next section */}
-      <svg className="absolute bottom-[-1px] left-0 z-10 h-8 w-full text-saffron" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden>
-        <path fill="currentColor" d="M0 40V20c50 0 50-20 100-20s50 20 100 20 50-20 100-20 50 20 100 20 50-20 100-20 50 20 100 20 50-20 100-20 50 20 100 20 50-20 100-20 50 20 100 20 50-20 100-20 50 20 100 20v20z" />
-      </svg>
-    </header>
-  );
-}
-
-const SCENE_DISHES = [
-  { emoji: '🍲', color: '#E07B3C', name: { en: 'Butter Chicken Panang', th: 'พะแนงไก่บัตเตอร์' }, opt: { en: 'Thai hot · Large', th: 'เผ็ดแบบไทย · ใหญ่' }, price: 299 },
-  { emoji: '🥭', color: '#F0B35A', name: { en: 'Mango Lassi', th: 'ลัสซี่มะม่วง' }, opt: { en: 'Large · Oat milk', th: 'ใหญ่ · นมโอ๊ต' }, price: 119 },
-  { emoji: '🍜', color: '#D9672E', name: { en: 'Pad Thai Makhani', th: 'ผัดไทยมาคานี' }, opt: { en: 'Medium · + Prawns', th: 'กลาง · + กุ้ง' }, price: 279 },
-  { emoji: '🥟', color: '#C98B2B', name: { en: 'Larb Samosa', th: 'ซาโมซ่าลาบ' }, opt: { en: 'Mild', th: 'ไม่เผ็ด' }, price: 139 },
-];
-
-/** A looping, self-playing story: the phone sends a dish, the kitchen ticket lands and cooks. */
-function LiveScene() {
-  const tx = useTx();
-  const { L } = useLang();
-  const [t, setT] = useState(0);
-  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 1500); return () => clearInterval(id); }, []);
-  const dish = SCENE_DISHES[Math.floor(t / 4) % SCENE_DISHES.length];
-  const phase = t % 4; // 0 sending · 1 new · 2 cooking · 3 ready
-  const status = [
-    { label: tx('Sending…', 'กำลังส่ง…'), cls: 'bg-cream/15 text-cream' },
-    { label: tx('New', 'ใหม่'), cls: 'bg-sky-400 text-sky-950' },
-    { label: tx('Cooking', 'กำลังทำ'), cls: 'bg-orange-400 text-orange-950' },
-    { label: tx('Ready', 'พร้อมเสิร์ฟ'), cls: 'bg-emerald-400 text-emerald-950' },
-  ][phase];
-  const steps = [tx('Received', 'รับแล้ว'), tx('Preparing', 'กำลังทำ'), tx('Ready', 'พร้อม')];
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const measure = () => setTops([r0, r1, r2, r3].map((r) => (r.current ? r.current.offsetTop + 46 : 0)));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   return (
-    <div className="relative mx-auto h-[30rem] w-full max-w-[34rem] sm:h-[33rem]" aria-label={tx('Animated preview of an order flowing to the kitchen', 'ตัวอย่างออเดอร์วิ่งเข้าครัว')} role="img">
-      {/* floating spices */}
-      {[['🌶️', 'top-2 left-[42%]', '0s'], ['🌿', 'top-[40%] -left-2', '-2s'], ['🍋', 'bottom-6 left-[46%]', '-4s'], ['⭐', 'top-10 right-2', '-1s'], ['🧄', 'bottom-24 right-[-0.5rem]', '-3s']].map(([e, pos, d]) => (
-        <span key={e} className={cx('absolute z-20 text-3xl drop-shadow-lg animate-float', pos)} style={{ animationDelay: d }} aria-hidden>{e}</span>
-      ))}
+    <div className="mx-auto max-w-6xl px-2 pt-6 sm:px-5 sm:pt-8">
+      <div ref={frame} className="relative px-4 pb-10 sm:px-7">
+        {/* Handle and side rails: one steel frame */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-4 bottom-0 rounded-t-[2.75rem] border-[9px] border-b-0 border-[#a3aab1] shadow-[inset_0_2px_0_rgb(255_255_255/.5)]" />
+        {/* The grip carries the name */}
+        <Link to="/" aria-label="Baan Saffron" className="absolute top-[1.28rem] left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-navy py-1.5 pr-4 pl-2 text-white shadow-[0_6px_14px_-6px_rgb(22_34_74/.8),inset_0_1px_0_rgb(255_255_255/.2)]">
+          <Logo size={28} />
+          <span className="font-display text-base leading-none font-semibold whitespace-nowrap sm:text-lg">Baan Saffron</span>
+        </Link>
 
-      {/* Phone */}
-      <div className="absolute top-4 left-0 z-10 w-[13.5rem] -rotate-6 animate-float sm:w-60" style={{ animationDuration: '8s' }}>
-        <div className="relative rounded-[2.2rem] border-[7px] border-[#120a14] bg-cream p-3 pt-6 text-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]">
-          <div className="absolute top-1.5 left-1/2 h-3.5 w-16 -translate-x-1/2 rounded-full bg-[#120a14]" />
-          <div className="flex items-center gap-2"><Logo size={22} /><span className="font-display text-sm font-semibold">Baan Saffron</span><span className="ml-auto rounded-full bg-ink px-2 py-0.5 text-[0.6rem] font-bold text-cream">T3</span></div>
-          <div key={dish.emoji} className="mt-3 overflow-hidden rounded-2xl bg-paper shadow-soft animate-pop">
-            <div className="relative">
-              <FoodArt item={dish} size="lg" className="h-28 w-full" />
-              <Steam />
-            </div>
-            <div className="p-2.5">
-              <p className="text-sm leading-tight font-bold">{L(dish.name)}</p>
-              <p className="text-[0.65rem] text-muted">{L(dish.opt)}</p>
-            </div>
-          </div>
-          <div className={cx('mt-2.5 rounded-full py-2 text-center text-xs font-bold text-white transition-all duration-300', phase === 0 ? 'scale-95 bg-chili-deep' : 'bg-chili')}>
-            {phase === 0 ? tx('Sending to kitchen…', 'กำลังส่งเข้าครัว…') : `✓ ${tx('Sent', 'ส่งแล้ว')} · ${baht(dish.price)}`}
-          </div>
-          <div className="mt-3 flex items-center gap-1">
-            {steps.map((s, i) => (
-              <div key={s} className="flex-1">
-                <div className="h-1.5 overflow-hidden rounded-full bg-sand"><div className="h-full rounded-full bg-gradient-to-r from-saffron to-chili transition-all duration-700" style={{ width: phase > i ? '100%' : '0%' }} /></div>
-                <p className={cx('mt-1 text-center text-[0.55rem] font-bold', phase > i ? 'text-chili' : 'text-muted')}>{s}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Travelling order dot */}
-      <svg className="absolute top-[8rem] left-[11rem] z-0 h-32 w-48 sm:left-[13rem]" viewBox="0 0 200 120" fill="none" aria-hidden>
-        <path d="M5 90 C 60 0, 140 0, 195 40" stroke="rgb(246 196 83 / .5)" strokeWidth="2" strokeDasharray="6 8" style={{ animation: 'dash 1.2s linear infinite' }} />
-        {phase === 0 && (
-          <circle key={t} r="6" fill="#F6C453">
-            <animateMotion dur="1.4s" repeatCount="1" fill="freeze" path="M5 90 C 60 0, 140 0, 195 40" />
-          </circle>
+        {/* The order riding down the right rail */}
+        {tops.length === 4 && (
+          <span aria-hidden className="absolute top-0 -right-[7px] z-20 size-[23px] rounded-full border-[4px] border-white bg-tomato shadow-[0_3px_8px_rgb(22_34_74/.45)] transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]"
+            style={{ transform: `translateY(${tops[phase] - 11}px)` }} />
         )}
-      </svg>
 
-      {/* Kitchen ticket */}
-      <div className="absolute right-0 bottom-6 z-10 w-[15rem] rotate-3 sm:w-64">
-        <div className="rounded-2xl border border-white/10 bg-[#17191e]/95 p-3.5 text-kds-text shadow-[0_30px_60px_-20px_rgba(0,0,0,.8)] backdrop-blur">
-          <div className="flex items-center gap-2 text-[0.65rem] font-bold tracking-[0.2em] text-kds-dim uppercase">🔥 {tx('Kitchen', 'ครัว')}<span className="ml-auto flex items-center gap-1 tracking-normal normal-case"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Live</span></div>
-          {phase === 0 ? (
-            <div className="mt-3 grid h-[7.4rem] place-items-center rounded-xl border border-dashed border-white/15 text-xs text-kds-dim">{tx('Waiting for orders…', 'รอออเดอร์…')}</div>
-          ) : (
-            <div key={dish.emoji} className={cx('ticket-in mt-3 rounded-xl border-2 bg-kds-card p-3 transition-colors duration-500', phase === 3 ? 'border-emerald-400' : phase === 2 ? 'border-orange-400' : 'border-sky-400')}>
-              <div className="flex items-center gap-2">
-                <span className="grid size-9 place-items-center rounded-lg bg-kds-text font-display text-lg font-bold text-kds-bg">T3</span>
-                <span className="text-xs font-bold text-kds-dim">#12{40 + (Math.floor(t / 4) % 50)}</span>
-                <span className={cx('ml-auto rounded-full px-2 py-0.5 text-[0.65rem] font-black uppercase transition-colors duration-300', status.cls)}>{status.label}</span>
-              </div>
-              <p className="mt-2 text-sm font-bold">1 × {L(dish.name)}</p>
-              <p className="text-xs font-semibold text-orange-300">{L(dish.opt)}</p>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-gradient-to-r from-sky-400 via-orange-400 to-emerald-400 transition-all duration-700" style={{ width: `${(phase / 3) * 100}%` }} /></div>
-            </div>
-          )}
+        <nav className="relative z-10 flex items-center gap-2 pt-12 pb-4 sm:pt-11 sm:pb-5" aria-label={tx('Site', 'เว็บไซต์')}>
+          <span className="hidden items-center gap-2 pl-2 text-xs font-medium text-muted sm:flex">
+            <span className="size-2 rounded-full bg-jade-deep" /> {tx('Live demo · pretend payments', 'เดโมสด · การจ่ายเงินจำลอง')}
+          </span>
+          <div className="ml-auto flex items-center gap-2 pr-1">
+            <Link to="/demo" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-cocoa transition hover:bg-sand hover:text-ink">
+              <Columns2 className="size-4" aria-hidden />
+              <span className="hidden sm:inline">{tx('Split view', 'แบ่งจอ')}</span>
+              <span className="sm:hidden">{tx('Demo', 'เดโม')}</span>
+            </Link>
+            <LangToggle />
+          </div>
+        </nav>
+
+        <Lid />
+
+        <div className="mt-3 space-y-3">
+          <Tier tierRef={r0} n={1} lit={phase === 0} tone="guest" title={tx('Guest at the table', 'ลูกค้าที่โต๊ะ')} to="/t/T3" pin={null}
+            body={tx('Scan the table’s QR code and the menu opens in English or Thai. The whole table shares one cart; then track the order, play a game while you wait, split the bill and pay.', 'สแกน QR ที่โต๊ะ เมนูเปิดเป็นภาษาไทยหรืออังกฤษ ทั้งโต๊ะใช้ตะกร้าเดียวกัน ติดตามออเดอร์ เล่นเกมระหว่างรอ แยกบิลและจ่าย')}
+            open={tx('Order as Table 3', 'สั่งในฐานะโต๊ะ 3')}>
+            <GuestScreen phase={phase} dishes={dishes} dish={dish} />
+          </Tier>
+          <Tier tierRef={r1} n={2} lit={phase === 1} tone="kitchen" title={tx('The kitchen', 'ครัว')} to="/kitchen" pin={DEMO_PINS.kitchen}
+            body={tx('Tickets land with a chime. Cooks tap Start, then Ready, and the timer turns yellow at 10 minutes and red at 15.', 'ตั๋วเข้าพร้อมเสียง กด เริ่มทำ แล้ว พร้อม ตัวจับเวลาเป็นสีเหลืองที่ 10 นาที แดงที่ 15')}
+            open={tx('Open the kitchen display', 'เปิดจอครัว')}>
+            <KitchenScreen phase={phase} dish={dish} />
+          </Tier>
+          <Tier tierRef={r2} n={3} lit={phase === 2} tone="floor" title={tx('The floor', 'หน้าร้าน')} to="/staff" pin={DEMO_PINS.staff}
+            body={tx('Waiters see every table at a glance, each call for water or the bill, and which dishes are ready to carry out.', 'พนักงานเห็นทุกโต๊ะในจอเดียว การเรียกขอน้ำหรือเช็กบิล และอาหารที่พร้อมเสิร์ฟ')}
+            open={tx('Open the waiter floor', 'เปิดหน้าพนักงาน')}>
+            <FloorScreen phase={phase} />
+          </Tier>
+          <Tier tierRef={r3} n={4} lit={phase === 3} tone="owner" title={tx('The owner', 'เจ้าของร้าน')} to="/admin" pin={DEMO_PINS.admin}
+            body={tx('Sales, top dishes, prep times and reviews. Mark a dish sold out and it disappears from every phone at once.', 'ยอดขาย เมนูขายดี เวลาเตรียม และรีวิว ตั้งเมนูเป็นหมดแล้วหายจากทุกมือถือทันที')}
+            open={tx('Open the owner console', 'เปิดหน้าจอเจ้าของร้าน')}>
+            <OwnerScreen phase={phase} dish={dish} />
+          </Tier>
         </div>
       </div>
     </div>
   );
 }
 
-// ── Dish ribbon ─────────────────────────────────────────────────────────────
-function DishRibbon() {
-  const { L, lang } = useLang();
-  const menu = useQuery({ queryKey: ['menu'], queryFn: endpoints.menu, staleTime: 60_000 });
-  const items = (menu.data?.items ?? []).filter((i) => i.kind === 'item' && !i.hidden);
-  const row = items.length ? items : SCENE_DISHES.map((d, i) => ({ id: String(i), emoji: d.emoji, color: d.color, name: d.name, price: d.price }));
-  return (
-    <section className="relative z-10 -mt-px overflow-hidden bg-saffron py-4" aria-label="Menu highlights">
-      <div className="marquee gap-3">
-        {[...row, ...row].map((i, n) => (
-          <span key={n} className="flex shrink-0 items-center gap-2.5 rounded-full bg-cream/90 py-1.5 pr-4 pl-1.5 text-sm font-bold text-ink shadow-soft">
-            <FoodArt item={i} size="sm" className="size-9 rounded-full" />
-            {L(i.name)}
-            <span className="font-semibold text-muted">{lang === 'en' ? i.name.th : i.name.en}</span>
-            <span className="text-chili tabular">{baht(i.price)}</span>
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// ── Screens bento ───────────────────────────────────────────────────────────
-function Screens() {
+function Lid() {
   const tx = useTx();
+  const navigate = useNavigate();
+  const [table, setTable] = useState('T3');
+  const n = table.slice(1);
   return (
-    <section className="paper relative px-4 py-20 sm:py-24" aria-labelledby="screens">
-      <div className="mx-auto max-w-6xl">
-        <Reveal>
-          <p className="text-xs font-bold tracking-[0.25em] text-chili uppercase">{tx('Four screens · one kitchen', 'สี่หน้าจอ · ครัวเดียว')}</p>
-          <h2 id="screens" className="mt-2 max-w-2xl font-display text-4xl leading-tight font-semibold sm:text-5xl">{tx('Open any screen. They all talk to each other.', 'เปิดหน้าจอไหนก็ได้ ทุกจอเชื่อมกันหมด')}</h2>
-        </Reveal>
-
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr] lg:grid-rows-[auto_auto]">
-          <Reveal className="lg:row-span-2">
-            <ScreenCard to="/t/T3" pin={null} tall gradient="from-chili via-[#c0503a] to-lotus" icon="📱"
-              title={tx('Guest at Table 3', 'ลูกค้าโต๊ะ 3')}
-              body={tx('The menu in two languages, with options, combos and a cart shared by the whole table. Live order tracking, mini-games, a prize wheel, split bills and mock PromptPay.', 'เมนูสองภาษา ตัวเลือก คอมโบ ตะกร้าที่ทั้งโต๊ะเห็นร่วมกัน ติดตามออเดอร์สด เกม วงล้อรางวัล แยกบิล และพร้อมเพย์จำลอง')}
-              tags={[tx('Mobile-first', 'ออกแบบเพื่อมือถือ'), 'EN / ไทย', tx('Split bill', 'แยกบิล')]} />
-          </Reveal>
-          <Reveal delay={80}>
-            <ScreenCard to="/kitchen" pin={DEMO_PINS.kitchen} gradient="from-[#0c0d10] via-[#1d2129] to-[#30343e]" icon="🔥"
-              title={tx('Kitchen display', 'จอครัว')} body={tx('Tickets arrive with a chime, and timers turn yellow at 10 min and red at 15.', 'ตั๋วเข้าพร้อมเสียง ตัวจับเวลาเป็นสีเหลืองที่ 10 นาที แดงที่ 15')} />
-          </Reveal>
-          <Reveal delay={160}>
-            <ScreenCard to="/staff" pin={DEMO_PINS.staff} gradient="from-leaf via-[#4d6a2f] to-teal" icon="🛎️"
-              title={tx('Waiter floor', 'หน้าร้าน')} body={tx('A live floor plan with waiter calls and dishes ready to serve.', 'ผังโต๊ะสด การเรียกพนักงาน และอาหารพร้อมเสิร์ฟ')} />
-          </Reveal>
-          <Reveal delay={240} className="md:col-span-2">
-            <ScreenCard to="/admin" pin={DEMO_PINS.admin} wide gradient="from-saffron via-mango to-turmeric" dark icon="📊"
-              title={tx('Owner dashboard', 'แดชบอร์ดเจ้าของร้าน')}
-              body={tx('Sales, top dishes, prep times and reviews. Edit the menu, mark a dish sold out across every phone, and print the table QR codes.', 'ยอดขาย เมนูขายดี เวลาเตรียม รีวิว แก้เมนู ตั้งเมนูหมดทุกมือถือทันที และพิมพ์ QR โต๊ะ')} />
-          </Reveal>
+    <header className="tier overflow-hidden bg-enamel" style={{ '--rim': 'var(--color-cobalt)' } as CSSProperties}>
+      <FlowerBand petal="#C8322B" leaf="#2C7A5F" centre="#F2B43C" className="mt-4 opacity-80" />
+      <div className="px-5 pt-6 pb-9 sm:px-10 sm:pt-8 sm:pb-11 lg:px-14">
+        <h1 className="font-display text-[2.85rem] leading-[0.98] font-bold tracking-[-0.02em] text-navy sm:text-[4.4rem] lg:text-[5.4rem]">
+          {tx('One order.', 'สั่งครั้งเดียว')}<br />
+          {tx('Four screens.', 'สี่หน้าจอ')}<br />
+          <span className="text-tomato">{tx('All live.', 'เห็นพร้อมกัน')}</span>
+        </h1>
+        <div className="mt-7 grid gap-8 lg:mt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-end lg:gap-14">
+          <p className="max-w-[34rem] text-lg leading-relaxed text-cocoa">
+            {tx(
+              'Baan Saffron is a working restaurant system you can try right now. Order from a table, and the kitchen, the waiter and the owner see it in the same second.',
+              'บ้านแซฟฟรอนคือระบบร้านอาหารที่ใช้งานได้จริง ลองได้เลยตอนนี้ สั่งจากโต๊ะ แล้วครัว พนักงาน และเจ้าของร้านเห็นในวินาทีเดียวกัน',
+            )}
+          </p>
+          <form onSubmit={(e) => { e.preventDefault(); navigate(`/t/${table}`); }}>
+            <fieldset>
+              <legend className="mb-2.5 text-sm font-semibold text-ink">{tx('Pick a table to sit at', 'เลือกโต๊ะที่จะนั่ง')}</legend>
+              <div role="radiogroup" aria-label={tx('Table', 'โต๊ะ')} className="grid grid-cols-5 gap-2">
+                {TABLE_IDS.map((t) => {
+                  const on = t === table;
+                  return (
+                    <button key={t} type="button" role="radio" aria-checked={on} aria-label={tx(`Table ${t.slice(1)}`, `โต๊ะ ${t.slice(1)}`)} onClick={() => setTable(t)}
+                      className={cx('grid h-11 place-items-center rounded-full border-[3px] font-display text-base font-semibold transition',
+                        on ? 'border-cobalt bg-cobalt text-white shadow-[inset_0_1px_0_rgb(255_255_255/.25)]' : 'border-line bg-white text-cocoa hover:border-cobalt hover:text-cobalt')}>
+                      {t.slice(1)}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <button type="submit" className="btn btn-primary px-6 py-3.5 text-base">
+                {tx(`Sit at Table ${n} and order`, `นั่งโต๊ะ ${n} แล้วสั่งอาหาร`)} <ArrowRight className="size-4.5" aria-hidden />
+              </button>
+              <Link to="/demo" className="btn btn-ghost px-5 py-3.5 text-base">
+                <Play className="size-4" aria-hidden /> {tx('Watch an order flow', 'ดูออเดอร์วิ่ง')}
+              </Link>
+            </div>
+            <p className="mt-3 text-xs text-muted">{tx('No sign-up. Nothing is really charged.', 'ไม่ต้องสมัคร ไม่มีการเก็บเงินจริง')}</p>
+          </form>
         </div>
-
-        <Reveal delay={100}>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-dashed border-line bg-paper/70 px-5 py-3.5 text-sm text-cocoa backdrop-blur">
-            <span className="font-bold text-ink">🔑 {tx('Demo PINs', 'PIN สาธิต')}</span>
-            <span>{tx('Kitchen', 'ครัว')} <Kbd>{DEMO_PINS.kitchen}</Kbd></span>
-            <span>{tx('Staff', 'พนักงาน')} <Kbd>{DEMO_PINS.staff}</Kbd></span>
-            <span>{tx('Owner', 'เจ้าของ')} <Kbd>{DEMO_PINS.admin}</Kbd> <span className="text-muted">{tx('(opens all)', '(เปิดได้ทุกจอ)')}</span></span>
-            <span>💳 <Kbd>{TEST_CARD.replace(/(\d{4})(?=\d)/g, '$1 ')}</Kbd></span>
-          </div>
-        </Reveal>
       </div>
-    </section>
+    </header>
   );
 }
 
-function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded-md border border-line border-b-[3px] bg-white px-1.5 py-0.5 font-mono text-[0.8rem] font-bold text-ink">{children}</kbd>;
-}
+type Tone = 'guest' | 'kitchen' | 'floor' | 'owner';
+const TONES: Record<Tone, { body: string; rim: string; text: string; sub: string; band: [string, string, string]; icon: ComponentType<LucideProps>; link: string }> = {
+  guest: { body: '#9ED3C1', rim: '#1F3F8F', text: 'text-navy', sub: 'text-navy/80', band: ['#C8322B', '#1F3F8F', '#F2B43C'], icon: Smartphone, link: 'bg-navy text-white hover:bg-cobalt-deep' },
+  kitchen: { body: '#1F3F8F', rim: '#12245A', text: 'text-white', sub: 'text-white/80', band: ['#FFFFFF', '#9ED3C1', '#F2B43C'], icon: ChefHat, link: 'bg-white text-navy hover:bg-jade-soft' },
+  floor: { body: '#C8322B', rim: '#12245A', text: 'text-white', sub: 'text-white/85', band: ['#F2B43C', '#FFFFFF', '#12245A'], icon: ConciergeBell, link: 'bg-white text-navy hover:bg-marigold-soft' },
+  owner: { body: '#F2B43C', rim: '#1F3F8F', text: 'text-navy', sub: 'text-navy/80', band: ['#C8322B', '#1F3F8F', '#FFFFFF'], icon: ChartColumn, link: 'bg-navy text-white hover:bg-cobalt-deep' },
+};
 
-function ScreenCard({ to, pin, title, body, icon, gradient, tags, tall = false, wide = false, dark = false }: {
-  to: string; pin: string | null; title: string; body: string; icon: string; gradient: string; tags?: string[]; tall?: boolean; wide?: boolean; dark?: boolean;
+function Tier({ tierRef, n, tone, title, body, to, pin, open, lit, children }: {
+  tierRef: Ref<HTMLDivElement>; n: number; tone: Tone; title: string; body: string; to: string; pin: string | null; open: string; lit: boolean; children: ReactNode;
 }) {
   const tx = useTx();
+  const s = TONES[tone];
+  const Icon = s.icon;
   return (
-    <Link to={to} className={cx('glow-ring group lift flex h-full overflow-hidden rounded-[1.6rem] bg-paper shadow-soft', wide ? 'flex-col sm:flex-row' : 'flex-col')}>
-      <div className={cx('grain relative shrink-0 overflow-hidden bg-gradient-to-br', gradient, tall ? 'h-56 lg:h-72' : wide ? 'h-36 sm:h-auto sm:w-56' : 'h-36')}>
-        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,.35) 0 1px, transparent 1px 16px)' }} />
-        <span className={cx('absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_10px_20px_rgba(0,0,0,.35)] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6', tall ? 'text-8xl' : 'text-6xl')} aria-hidden>{icon}</span>
-        <span className={cx('absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 font-mono text-xs font-bold tracking-widest backdrop-blur', dark ? 'bg-ink/15 text-ink' : 'bg-black/25 text-white')}>
-          {pin ? `PIN ${pin}` : tx('No PIN', 'ไม่ต้องใช้ PIN')}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <p className="font-display text-2xl font-semibold">{title}</p>
-        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{body}</p>
-        {tags && <div className="mt-4 flex flex-wrap gap-1.5">{tags.map((x) => <span key={x} className="rounded-full bg-sand px-2.5 py-1 text-xs font-bold text-cocoa">{x}</span>)}</div>}
-        <p className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-chili">{tx('Open', 'เปิด')} <span className="transition-transform group-hover:translate-x-1">→</span></p>
-      </div>
-    </Link>
+    <div ref={tierRef} className="relative">
+      <span aria-hidden className="clip -left-4 w-[1.45rem] sm:-left-7 sm:w-[2.2rem]" />
+      <span aria-hidden className="clip -right-4 w-[1.45rem] sm:-right-7 sm:w-[2.2rem]" />
+      <section className={cx('tier overflow-hidden', s.text)} style={{ background: s.body, '--rim': s.rim } as CSSProperties} aria-labelledby={`tier-${n}`}>
+        <FlowerBand petal={s.band[0]} leaf={s.band[1]} centre={s.band[2]} className="mt-4 opacity-70" />
+        <div className="grid gap-7 px-5 pt-5 pb-8 sm:px-10 sm:pb-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12 lg:px-14">
+          <div>
+            <div className="flex items-center gap-3">
+              <span className={cx('grid size-11 place-items-center rounded-full border-[3px] font-display text-lg font-semibold transition-colors duration-500',
+                lit ? 'border-white bg-tomato text-white' : 'border-current/30 bg-white/25')}>{n}</span>
+              <Icon className="size-5 opacity-80" aria-hidden />
+              <span className={cx('text-sm font-semibold', s.sub)}>{pin ? `PIN ${pin}` : tx('No PIN needed', 'ไม่ต้องใช้ PIN')}</span>
+            </div>
+            <h2 id={`tier-${n}`} className="mt-4 font-display text-[2rem] leading-tight font-semibold sm:text-[2.5rem]">{title}</h2>
+            <p className={cx('mt-2 max-w-md leading-relaxed', s.sub)}>{body}</p>
+            <Link to={to} className={cx('mt-5 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition', s.link)}>
+              {open} <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <div aria-hidden>{children}</div>
+        </div>
+      </section>
+    </div>
   );
 }
 
-// ── How it works ────────────────────────────────────────────────────────────
-function HowItWorks() {
+// ── The four previews, driven by the loop ───────────────────────────────────
+function Window({ label, dark = false, children }: { label: string; dark?: boolean; children: ReactNode }) {
+  return (
+    <div className={cx('overflow-hidden rounded-2xl shadow-[0_14px_30px_-16px_rgb(22_34_74/.6)]', dark ? 'bg-kds-bg text-kds-text ring-1 ring-white/10' : 'bg-white text-ink ring-1 ring-navy/10')}>
+      <div className={cx('flex items-center gap-2 border-b px-4 py-2 text-[0.7rem] font-semibold', dark ? 'border-white/10 text-kds-dim' : 'border-line text-muted')}>
+        <span className="size-1.5 rounded-full bg-emerald-500" /> {label}
+      </div>
+      <div className="p-4">{children}</div>
+    </div>
+  );
+}
+
+function GuestScreen({ phase, dishes, dish }: { phase: number; dishes: Dish[]; dish: Dish }) {
   const tx = useTx();
-  const label = tx('Guests and staff send requests to a Cloudflare Worker, which writes D1 and pushes events through a Durable Object to every screen.', 'ลูกค้าและพนักงานส่งคำขอไปยัง Worker ซึ่งบันทึก D1 และส่งเหตุการณ์ผ่าน Durable Object ไปยังทุกจอ');
+  const { L } = useLang();
+  const steps = [tx('Received', 'รับแล้ว'), tx('Preparing', 'กำลังทำ'), tx('Ready', 'พร้อม')];
+  return (
+    <Window label={tx('Table 3 · menu', 'โต๊ะ 3 · เมนู')}>
+      <ul className="space-y-2">
+        {dishes.map((d) => {
+          const on = d.id === dish.id;
+          return (
+            <li key={d.id} className={cx('flex items-center gap-3 rounded-xl p-1.5 transition-colors duration-500', on && phase === 0 && 'bg-jade-soft')}>
+              <FoodArt item={d} size="sm" className="size-12 rounded-xl" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{L(d.name)}</span>
+                <span className="block text-xs text-muted tabular">{baht(d.price)}</span>
+              </span>
+              <span className={cx('grid size-8 place-items-center rounded-full text-base font-semibold', on ? 'bg-tomato text-white' : 'bg-sand text-cocoa')}>{on && phase > 0 ? '1' : '+'}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-3 rounded-xl bg-porcelain p-3">
+        {phase === 0 ? (
+          <p className="text-center text-sm font-semibold text-tomato">{tx('Sending to the kitchen…', 'กำลังส่งเข้าครัว…')}</p>
+        ) : (
+          <div className="flex gap-1.5">
+            {steps.map((s, i) => (
+              <div key={s} className="flex-1">
+                <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-jade-deep transition-all duration-700" style={{ width: phase > i ? '100%' : '0%' }} /></div>
+                <p className={cx('mt-1 text-center text-[0.68rem] font-semibold', phase > i ? 'text-jade-deep' : 'text-muted')}>{s}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Window>
+  );
+}
+
+function KitchenScreen({ phase, dish }: { phase: number; dish: Dish }) {
+  const tx = useTx();
+  const { L } = useLang();
+  const status = [
+    null,
+    { t: tx('Cooking', 'กำลังทำ'), c: 'bg-orange-400 text-orange-950', b: 'border-orange-400' },
+    { t: tx('Ready', 'พร้อม'), c: 'bg-emerald-400 text-emerald-950', b: 'border-emerald-400' },
+    { t: tx('Served', 'เสิร์ฟแล้ว'), c: 'bg-white/15 text-kds-text', b: 'border-kds-line' },
+  ][phase];
+  return (
+    <Window label={tx('Kitchen display · live', 'จอครัว · สด')} dark>
+      <div className="grid min-h-[9.5rem] grid-cols-[1fr_auto] gap-3">
+        {status ? (
+          <div key={dish.id} className={cx('ticket-in rounded-xl border-2 bg-kds-card p-3 transition-colors duration-500', status.b)}>
+            <div className="flex items-center gap-2">
+              <span className="grid size-9 place-items-center rounded-lg bg-kds-text font-display text-base font-bold text-kds-bg">T3</span>
+              <span className="text-xs font-semibold text-kds-dim tabular">{tx('2 min', '2 นาที')}</span>
+              <span className={cx('ml-auto rounded-full px-2.5 py-0.5 text-[0.68rem] font-bold uppercase transition-colors', status.c)}>{status.t}</span>
+            </div>
+            <p className="mt-2.5 text-sm font-semibold">1× {L(dish.name)}</p>
+            <p className="text-xs font-semibold text-orange-300">{tx('Thai hot', 'เผ็ดแบบไทย')}</p>
+          </div>
+        ) : (
+          <div className="grid place-items-center rounded-xl border border-dashed border-white/15 text-xs text-kds-dim">{tx('Listening for orders…', 'รอออเดอร์…')}</div>
+        )}
+        <div className="flex w-24 flex-col gap-2">
+          {['T5', 'T8'].map((t, i) => (
+            <div key={t} className="rounded-lg border border-kds-line bg-kds-card px-2 py-1.5 text-[0.7rem]">
+              <span className="font-bold">{t}</span> <span className="text-kds-dim tabular">{i ? '11' : '6'} {tx('min', 'นาที')}</span>
+              <div className={cx('mt-1 h-1 rounded-full', i ? 'bg-warn' : 'bg-ok')} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Window>
+  );
+}
+
+function FloorScreen({ phase }: { phase: number }) {
+  const tx = useTx();
+  const base: Record<string, string> = { T1: 'seated', T2: 'free', T4: 'seated', T5: 'bill', T6: 'free', T7: 'seated', T8: 'seated', T9: 'free', T10: 'free' };
+  const t3 = phase === 2 ? 'ready' : phase === 3 ? 'served' : 'seated';
+  const style: Record<string, string> = {
+    free: 'border-dashed border-line text-muted bg-white',
+    seated: 'border-line bg-white text-ink',
+    bill: 'border-tomato bg-white text-tomato',
+    ready: 'border-marigold bg-marigold-soft text-navy',
+    served: 'border-jade-deep bg-jade-soft text-navy',
+  };
+  const label: Record<string, string> = { free: tx('Free', 'ว่าง'), seated: tx('Seated', 'มีลูกค้า'), bill: tx('Bill', 'เช็กบิล'), ready: tx('Ready', 'พร้อมเสิร์ฟ'), served: tx('Served', 'เสิร์ฟแล้ว') };
+  return (
+    <Window label={tx('Waiter floor · 10 tables', 'หน้าร้าน · 10 โต๊ะ')}>
+      <div className="grid grid-cols-5 gap-2">
+        {TABLE_IDS.map((t) => {
+          const s = t === 'T3' ? t3 : base[t];
+          return (
+            <div key={t} className={cx('rounded-xl border-2 px-1 py-2 text-center transition-colors duration-500', style[s])}>
+              <p className="font-display text-sm font-semibold">{t}</p>
+              <p className="truncate text-[0.62rem] font-semibold">{label[s]}</p>
+            </div>
+          );
+        })}
+      </div>
+      <p className={cx('mt-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors duration-500', phase === 2 ? 'bg-navy text-white' : 'bg-porcelain text-muted')}>
+        {phase === 2 ? tx('T3 is ready to carry out', 'T3 พร้อมเสิร์ฟ') : phase === 3 ? tx('T3 served', 'T3 เสิร์ฟแล้ว') : tx('Nothing waiting at the pass', 'ไม่มีอาหารรอเสิร์ฟ')}
+      </p>
+    </Window>
+  );
+}
+
+function OwnerScreen({ phase, dish }: { phase: number; dish: Dish }) {
+  const tx = useTx();
+  const rows = [
+    { t: 'T5', a: 540, w: tx('12 min ago', '12 นาทีก่อน') },
+    { t: 'T1', a: 1180, w: tx('25 min ago', '25 นาทีก่อน') },
+    { t: 'T8', a: 365, w: tx('41 min ago', '41 นาทีก่อน') },
+  ];
+  const landed = phase === 3;
+  return (
+    <Window label={tx('Owner console · today', 'หน้าจอเจ้าของ · วันนี้')}>
+      <div className="flex items-baseline justify-between border-b border-line pb-2">
+        <span className="text-sm font-semibold text-muted">{tx('Sales so far', 'ยอดขายถึงตอนนี้')}</span>
+        <span className="font-display text-xl font-semibold tabular">{baht(18420 + (landed ? dish.price : 0))}</span>
+      </div>
+      <ul className="mt-1 text-sm">
+        {landed && (
+          <li className="ticket-in flex items-center justify-between rounded-lg bg-marigold-soft px-2 py-1.5 font-semibold">
+            <span>T3 · {tx('just now', 'เมื่อสักครู่')}</span><span className="tabular">+{baht(dish.price)}</span>
+          </li>
+        )}
+        {rows.slice(0, landed ? 2 : 3).map((r) => (
+          <li key={r.t} className="flex items-center justify-between px-2 py-1.5 text-cocoa">
+            <span>{r.t} · {r.w}</span><span className="tabular">{baht(r.a)}</span>
+          </li>
+        ))}
+      </ul>
+    </Window>
+  );
+}
+
+// ── The base plate: how it is built ─────────────────────────────────────────
+function Base() {
+  const tx = useTx();
+  const spec: [string, string][] = [
+    [tx('under 1 s', 'ไม่ถึง 1 วิ'), tx('from the guest’s tap to the kitchen screen', 'จากลูกค้ากดสั่งถึงจอครัว')],
+    ['28', tx('dishes and combos, each in English and Thai', 'เมนูและคอมโบ ทั้งไทยและอังกฤษ')],
+    [tx('every 3 s', 'ทุก 3 วิ'), tx('screens poll instead if a WebSocket drops', 'จอจะดึงข้อมูลเองถ้า WebSocket หลุด')],
+    ['฿0', tx('a month, on Cloudflare’s free tier', 'ต่อเดือน บนแพ็กเกจฟรีของ Cloudflare')],
+  ];
+  return (
+    <section className="steel-plate px-4 py-16 text-white sm:py-20" aria-labelledby="built">
+      <div className="mx-auto max-w-6xl sm:px-5">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
+          <div>
+            <h2 id="built" className="font-display text-[2.2rem] leading-tight font-semibold sm:text-5xl">{tx('One Worker decides. One hub tells every screen.', 'Worker ตัดสินใจ Hub บอกทุกจอ')}</h2>
+            <p className="mt-4 max-w-md leading-relaxed text-white/75">
+              {tx('Every tap goes to a Cloudflare Worker that checks prices, rules and PINs and writes to D1. A Durable Object then pushes the change to every open screen over WebSockets.',
+                'ทุกการกดส่งไปที่ Cloudflare Worker ซึ่งตรวจราคา กฎ และ PIN แล้วบันทึกลง D1 จากนั้น Durable Object ส่งการเปลี่ยนแปลงไปยังทุกจอผ่าน WebSocket')}
+            </p>
+            <dl className="mt-8 divide-y divide-white/15 border-y border-white/15">
+              {spec.map(([v, l]) => (
+                <div key={l} className="flex items-baseline gap-4 py-3">
+                  <dt className="w-28 shrink-0 font-display text-xl font-semibold text-marigold tabular">{v}</dt>
+                  <dd className="text-sm text-white/80">{l}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-xs leading-relaxed text-white/60">React 19 · Vite · Tailwind · Cloudflare Pages · Workers (Hono) · D1 · Durable Objects</p>
+          </div>
+          <div className="self-center rounded-3xl bg-white/[.06] p-3 ring-1 ring-white/10 sm:p-5">
+            <Diagram vertical={false} className="hidden md:block" />
+            <Diagram vertical className="mx-auto max-w-sm md:hidden" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Architecture map: enamel nodes on the steel plate, packets moving along the links. */
+function Diagram({ vertical, className }: { vertical: boolean; className: string }) {
+  const tx = useTx();
   const labels = {
-    guest: [tx('Guest phones', 'มือถือลูกค้า'), 'React · /t/T3'],
-    staff: [tx('Staff screens', 'จอพนักงาน'), 'kitchen · staff · owner'],
+    guest: [tx('Guest phones', 'มือถือลูกค้า'), '/t/T3'],
+    staff: [tx('Staff screens', 'จอพนักงาน'), tx('kitchen · floor · owner', 'ครัว · หน้าร้าน · เจ้าของ')],
     worker: ['Worker API', tx('prices · rules · PINs', 'ราคา · กฎ · PIN')],
     hub: ['Durable Object', tx('WebSocket push', 'ส่งผ่าน WebSocket')],
     db: ['D1 SQLite', tx('orders · bills · menu', 'ออเดอร์ · บิล · เมนู')],
   } as const;
-  return (
-    <section className="mesh grain relative px-4 py-20 text-cream sm:py-24" aria-labelledby="how">
-      <div className="absolute inset-0 -z-20 bg-plum" />
-      <div className="blob top-10 right-[-6rem] size-80 bg-lotus/50" />
-      <div className="blob bottom-[-6rem] left-[-4rem] size-96 bg-saffron/40" style={{ animationDelay: '-7s' }} />
-      <div className="mx-auto max-w-6xl">
-        <Reveal>
-          <p className="text-xs font-bold tracking-[0.25em] text-turmeric uppercase">{tx('Under the hood', 'เบื้องหลัง')}</p>
-          <h2 id="how" className="mt-2 max-w-2xl font-display text-4xl leading-tight font-semibold sm:text-5xl">{tx('One Worker decides. One hub tells everyone.', 'Worker ตัดสินใจ Hub กระจายให้ทุกจอ')}</h2>
-        </Reveal>
-        <Reveal delay={120}>
-          <div className="mt-10 rounded-[1.6rem] border border-cream/10 bg-plum-deep/50 p-4 backdrop-blur">
-            <Diagram vertical={false} className="hidden md:block" label={label} labels={labels} />
-            <Diagram vertical className="mx-auto max-w-sm md:hidden" label={label} labels={labels} />
-          </div>
-        </Reveal>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { n: 1, pre: '<', suffix: ' s', label: tx('Order to kitchen screen', 'จากสั่งถึงจอครัว') },
-            { n: 28, label: tx('Dishes & combos, in EN + ไทย', 'เมนูและคอมโบ สองภาษา') },
-            { n: 3, suffix: ' s', label: tx('Polling fallback if sockets drop', 'โพลสำรองถ้าซ็อกเก็ตหลุด') },
-            { n: 0, pre: '฿', label: tx('Running cost on the free tier', 'ค่าใช้จ่ายบนแพ็กเกจฟรี') },
-          ].map((s, i) => (
-            <Reveal key={i} delay={i * 90}>
-              <div className="lift rounded-2xl border border-cream/10 bg-cream/5 p-5 backdrop-blur">
-                <p className="font-display text-5xl font-semibold text-turmeric tabular">{s.pre}<CountUp value={s.n} />{s.suffix}</p>
-                <p className="mt-1 text-sm text-cream/70">{s.label}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-type Labels = Record<'guest' | 'staff' | 'worker' | 'hub' | 'db', readonly [string, string]>;
-
-/** Animated architecture map: dashed links with packets moving along them. Wide on desktop, stacked on phones. */
-function Diagram({ vertical, className, label, labels }: { vertical: boolean; className: string; label: string; labels: Labels }) {
-  const W = vertical ? 360 : 900;
-  const H = vertical ? 480 : 300;
+  const W = vertical ? 360 : 760;
+  const H = vertical ? 480 : 320;
   const pos = vertical
     ? { guest: [95, 60], staff: [265, 60], worker: [180, 240], hub: [95, 420], db: [265, 420] }
-    : { guest: [120, 90], staff: [120, 250], worker: [470, 170], hub: [720, 90], db: [720, 250] };
-  const icon = { guest: '📱', staff: '🧑‍🍳', worker: '⚡', hub: '📡', db: '🗄️' } as const;
-  const accent = { guest: '#E2557F', staff: '#7CC7F0', worker: '#F6C453', hub: '#E2557F', db: '#7CC7F0' } as const;
+    : { guest: [100, 90], staff: [100, 250], worker: [380, 170], hub: [640, 90], db: [640, 250] };
+  const icon = { guest: Smartphone, staff: ChefHat, worker: Zap, hub: RadioTower, db: Database } as const;
+  const rim = { guest: '#9ED3C1', staff: '#9ED3C1', worker: '#F2B43C', hub: '#C8322B', db: '#1F3F8F' } as const;
   const paths = vertical
     ? [
-      { d: 'M95 94 C 95 160, 180 150, 180 206', c: '#F6C453' },
-      { d: 'M265 94 C 265 160, 180 150, 180 206', c: '#F6C453' },
-      { d: 'M180 274 C 180 340, 95 330, 95 386', c: '#E2557F' },
-      { d: 'M180 274 C 180 340, 265 330, 265 386', c: '#7CC7F0' },
-      { d: 'M14 400 C 2 320, 2 160, 14 80', c: '#E2557F' },
+      { d: 'M95 94 C 95 160, 180 150, 180 206', c: '#F2B43C' },
+      { d: 'M265 94 C 265 160, 180 150, 180 206', c: '#F2B43C' },
+      { d: 'M180 274 C 180 340, 95 330, 95 386', c: '#C8322B' },
+      { d: 'M180 274 C 180 340, 265 330, 265 386', c: '#9ED3C1' },
     ]
     : [
-      { d: 'M200 90 C 290 90, 300 170, 390 170', c: '#F6C453' },
-      { d: 'M200 250 C 290 250, 300 170, 390 170', c: '#F6C453' },
-      { d: 'M550 170 C 600 170, 600 90, 640 90', c: '#E2557F' },
-      { d: 'M550 170 C 600 170, 600 250, 640 250', c: '#7CC7F0' },
-      { d: 'M800 90 C 870 90, 870 20, 450 20 C 120 20, 120 40, 120 56', c: '#E2557F' },
+      { d: 'M180 90 C 260 90, 250 170, 300 170', c: '#F2B43C' },
+      { d: 'M180 250 C 260 250, 250 170, 300 170', c: '#F2B43C' },
+      { d: 'M460 170 C 520 170, 510 90, 560 90', c: '#C8322B' },
+      { d: 'M460 170 C 520 170, 510 250, 560 250', c: '#9ED3C1' },
+      { d: 'M640 56 C 640 10, 100 10, 100 56', c: '#C8322B' },
     ];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={cx('w-full', className)} role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} className={cx('w-full', className)} role="img"
+      aria-label={tx('Guests and staff send requests to a Cloudflare Worker, which writes D1 and pushes events through a Durable Object to every screen.', 'ลูกค้าและพนักงานส่งคำขอไปยัง Worker ซึ่งบันทึก D1 และส่งเหตุการณ์ผ่าน Durable Object ไปยังทุกจอ')}>
       {paths.map((p, i) => (
         <g key={i}>
-          <path d={p.d} fill="none" stroke={p.c} strokeOpacity=".4" strokeWidth="2" strokeDasharray="6 8" style={{ animation: 'dash 1.4s linear infinite' }} />
-          <circle r="5" fill={p.c}><animateMotion dur={`${2.2 + i * 0.4}s`} repeatCount="indefinite" path={p.d} /></circle>
+          <path d={p.d} fill="none" stroke={p.c} strokeOpacity=".55" strokeWidth="2" strokeDasharray="5 7" />
+          <circle r="5" fill={p.c}><animateMotion dur={`${2.4 + i * 0.4}s`} repeatCount="indefinite" path={p.d} /></circle>
         </g>
       ))}
       {(Object.keys(pos) as (keyof typeof pos)[]).map((k) => {
         const [x, y] = pos[k];
+        const I = icon[k];
         return (
           <g key={k} transform={`translate(${x} ${y})`}>
-            <rect x="-80" y="-34" width="160" height="68" rx="18" fill="#2b1331" stroke={accent[k]} strokeOpacity=".7" />
-            <text x="-62" y="2" fontSize="26" dominantBaseline="middle">{icon[k]}</text>
-            <text x="-26" y="-6" fill="#FBF4E8" fontSize="14" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">{labels[k][0]}</text>
-            <text x="-26" y="13" fill="#FBF4E8" fillOpacity=".6" fontSize="10.5" fontFamily="Plus Jakarta Sans, sans-serif">{labels[k][1]}</text>
+            <rect x="-80" y="-34" width="160" height="68" rx="20" fill="#fff" stroke={rim[k]} strokeWidth="5" />
+            <I x={-64} y={-12} width={24} height={24} color="#16224A" strokeWidth={1.8} />
+            <text x="-30" y="-4" fill="#16224A" fontSize="14" fontWeight="600" fontFamily="Kanit, sans-serif">{labels[k][0]}</text>
+            <text x="-30" y="14" fill="#59627D" fontSize="10.5" fontFamily="'Anuphan Variable', sans-serif">{labels[k][1]}</text>
           </g>
         );
       })}
@@ -371,45 +472,72 @@ function Diagram({ vertical, className, label, labels }: { vertical: boolean; cl
   );
 }
 
-// ── Walkthrough ─────────────────────────────────────────────────────────────
-function Walkthrough() {
+// ── Follow one order ────────────────────────────────────────────────────────
+function Tour() {
   const tx = useTx();
-  const steps: [string, string, string][] = [
-    ['🛒', tx('Order', 'สั่ง'), tx('As Table 3, add Butter Chicken Panang (pick a spice level) and a Thai Tea Masala Chai, then send it to the kitchen.', 'ในโต๊ะ 3 เพิ่มแกงพะแนงไก่บัตเตอร์ (เลือกระดับเผ็ด) และชาไทยมาซาลา แล้วกดส่งเข้าครัว')],
-    ['🔔', tx('Kitchen', 'ครัว'), tx('The ticket appears on the kitchen display within a second, with a chime. Tap Start, then Ready.', 'ตั๋วขึ้นจอครัวภายในหนึ่งวินาทีพร้อมเสียง กด เริ่มทำ แล้ว พร้อม')],
-    ['📍', tx('Track', 'ติดตาม'), tx('The guest’s tracker moves Received → Preparing → Ready by itself.', 'หน้าลูกค้าเปลี่ยนสถานะ รับแล้ว → กำลังทำ → พร้อม เอง')],
-    ['🛎️', tx('Serve', 'เสิร์ฟ'), tx('On the waiter floor, mark it Served. Try “Call waiter” from the phone too.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว และลองกด “เรียกพนักงาน” จากมือถือ')],
-    ['🎡', tx('Play & win', 'เล่นและรับรางวัล'), tx('Spin the wheel in “While you wait” to win a coupon that comes off the bill.', 'หมุนวงล้อใน “ระหว่างรอ” รับคูปองใช้กับบิล')],
-    ['💳', tx('Pay', 'จ่าย'), tx('Split the bill by items, add a tip, then pay one share by mock PromptPay and one by card 4242…', 'แยกบิลตามรายการ ใส่ทิป จ่ายส่วนหนึ่งด้วยพร้อมเพย์จำลอง อีกส่วนด้วยบัตร 4242…')],
-    ['📈', tx('Close the loop', 'ปิดงาน'), tx('Print the receipt, leave a review, and watch the sale land on the owner dashboard.', 'พิมพ์ใบเสร็จ ให้รีวิว แล้วดูยอดขายขึ้นแดชบอร์ดเจ้าของร้าน')],
+  const steps: [string, string][] = [
+    [tx('Order', 'สั่ง'), tx('As Table 3, add Butter Chicken Panang (pick a spice level) and a Thai Tea Masala Chai, then send it to the kitchen.', 'ในโต๊ะ 3 เพิ่มแกงพะแนงไก่บัตเตอร์ (เลือกระดับเผ็ด) และชาไทยมาซาลา แล้วกดส่งเข้าครัว')],
+    [tx('Cook', 'ปรุง'), tx('The ticket appears on the kitchen display within a second, with a chime. Tap Start, then Ready.', 'ตั๋วขึ้นจอครัวภายในหนึ่งวินาทีพร้อมเสียง กด เริ่มทำ แล้ว พร้อม')],
+    [tx('Track', 'ติดตาม'), tx('The guest’s tracker moves from Received to Preparing to Ready by itself.', 'หน้าลูกค้าเปลี่ยนสถานะ รับแล้ว → กำลังทำ → พร้อม เอง')],
+    [tx('Serve', 'เสิร์ฟ'), tx('On the waiter floor, mark it Served. Try Call a waiter from the phone too.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว และลองกด เรียกพนักงาน จากมือถือ')],
+    [tx('Play', 'เล่น'), tx('Spin the wheel under While you wait to win a coupon that comes off the bill.', 'หมุนวงล้อใน ระหว่างรอ รับคูปองใช้กับบิล')],
+    [tx('Pay', 'จ่าย'), tx('Split the bill by items, add a tip, then pay one share by pretend PromptPay and one by test card.', 'แยกบิลตามรายการ ใส่ทิป จ่ายส่วนหนึ่งด้วยพร้อมเพย์จำลอง อีกส่วนด้วยบัตรทดสอบ')],
+    [tx('Close', 'ปิดงาน'), tx('Print the receipt, leave a review, and watch the sale land on the owner console.', 'พิมพ์ใบเสร็จ ให้รีวิว แล้วดูยอดขายขึ้นหน้าจอเจ้าของร้าน')],
   ];
   return (
-    <section className="paper px-4 py-20 sm:py-24" aria-labelledby="walk">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.3fr]">
-        <Reveal>
-          <div className="lg:sticky lg:top-10">
-            <p className="text-xs font-bold tracking-[0.25em] text-chili uppercase">{tx('Two-minute tour', 'ทัวร์สองนาที')}</p>
-            <h2 id="walk" className="mt-2 font-display text-4xl leading-tight font-semibold sm:text-5xl">{tx('Follow one order from start to finish.', 'ตามออเดอร์หนึ่งจานตั้งแต่ต้นจนจบ')}</h2>
-            <p className="mt-3 text-cocoa">{tx('Open the split view to watch the phone and the kitchen together, or use two devices.', 'เปิดมุมมองแบ่งจอเพื่อดูมือถือกับครัวพร้อมกัน หรือใช้สองเครื่อง')}</p>
-            <Link to="/demo" className="btn btn-primary mt-6 px-6 py-3.5">⧉ {tx('Open guest + kitchen side by side', 'เปิดลูกค้า + ครัว ข้างกัน')}</Link>
-            <ResetDemo />
-          </div>
-        </Reveal>
-        <ol className="relative space-y-4 before:absolute before:top-4 before:bottom-4 before:left-[1.35rem] before:w-0.5 before:bg-gradient-to-b before:from-saffron before:via-chili before:to-lotus">
-          {steps.map(([icon, h, b], i) => (
-            <Reveal as="li" key={i} delay={i * 60} className="relative flex gap-4">
-              <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-plum to-[#5a2146] text-lg shadow-lift ring-4 ring-cream">{icon}</span>
-              <div className="card lift flex-1 p-4">
-                <p className="text-xs font-bold tracking-widest text-muted uppercase tabular">{tx('Step', 'ขั้นที่')} {i + 1}</p>
-                <p className="font-display text-xl font-semibold">{h}</p>
-                <p className="mt-0.5 text-sm text-cocoa">{b}</p>
+    <section className="px-4 py-16 sm:py-24" aria-labelledby="walk">
+      <div className="mx-auto grid max-w-6xl gap-12 sm:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-10 lg:self-start">
+          <h2 id="walk" className="font-display text-[2.2rem] leading-tight font-semibold sm:text-5xl">{tx('Follow one order from table to till.', 'ตามออเดอร์หนึ่งจากโต๊ะถึงแคชเชียร์')}</h2>
+          <p className="mt-4 max-w-md leading-relaxed text-cocoa">{tx('Open the split view to see the guest’s phone and a staff screen side by side, or use two devices.', 'เปิดมุมมองแบ่งจอเพื่อดูมือถือลูกค้ากับจอพนักงานข้างกัน หรือใช้สองเครื่อง')}</p>
+          <Link to="/demo" className="btn btn-cobalt mt-6 px-6 py-3.5"><Columns2 className="size-4.5" aria-hidden /> {tx('Open the split view', 'เปิดมุมมองแบ่งจอ')}</Link>
+          <Keys />
+          <ResetDemo />
+        </div>
+        <ol className="divide-y divide-line border-y border-line">
+          {steps.map(([h, b], i) => (
+            <li key={h} className="flex gap-5 py-5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full border-[3px] border-cobalt bg-white font-display text-base font-semibold text-cobalt tabular">{i + 1}</span>
+              <div>
+                <h3 className="font-display text-xl font-semibold">{h}</h3>
+                <p className="mt-1 leading-relaxed text-cocoa">{b}</p>
               </div>
-            </Reveal>
+            </li>
           ))}
         </ol>
       </div>
     </section>
   );
+}
+
+function Keys() {
+  const tx = useTx();
+  const rows: [string, string, string?][] = [
+    [tx('Kitchen', 'ครัว'), DEMO_PINS.kitchen],
+    [tx('Waiter floor', 'หน้าร้าน'), DEMO_PINS.staff],
+    [tx('Owner', 'เจ้าของ'), DEMO_PINS.admin, tx('opens every screen', 'เปิดได้ทุกจอ')],
+  ];
+  return (
+    <div className="mt-8 rounded-2xl border border-line bg-white p-4">
+      <p className="flex items-center gap-2 text-sm font-semibold"><KeyRound className="size-4 text-cobalt" aria-hidden /> {tx('Demo PINs', 'PIN สาธิต')}</p>
+      <dl className="mt-2 space-y-1.5 text-sm">
+        {rows.map(([k, v, note]) => (
+          <div key={k} className="flex items-center gap-3">
+            <dt className="w-28 text-cocoa">{k}</dt>
+            <dd className="flex items-center gap-2"><Kbd>{v}</Kbd>{note && <span className="text-xs text-muted">{note}</span>}</dd>
+          </div>
+        ))}
+        <div className="flex items-center gap-3">
+          <dt className="flex w-28 items-center gap-1.5 text-cocoa"><CreditCard className="size-3.5" aria-hidden /> {tx('Test card', 'บัตรทดสอบ')}</dt>
+          <dd><Kbd>{TEST_CARD.replace(/(\d{4})(?=\d)/g, '$1 ')}</Kbd></dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+function Kbd({ children }: { children: ReactNode }) {
+  return <kbd className="rounded-md border border-line border-b-[3px] bg-porcelain px-1.5 py-0.5 font-mono text-[0.8rem] font-semibold text-ink">{children}</kbd>;
 }
 
 function ResetDemo() {
@@ -432,9 +560,9 @@ function ResetDemo() {
     } finally { setBusy(false); }
   };
   return (
-    <div className="mt-8 rounded-2xl border border-dashed border-line bg-paper/60 p-4 backdrop-blur">
-      <p className="text-sm font-bold">↺ {tx('Reset demo data', 'รีเซ็ตข้อมูลสาธิต')}</p>
-      <p className="text-xs text-muted">{tx('Reseeds the database for everyone. Needs the owner PIN.', 'สร้างข้อมูลใหม่สำหรับทุกคน ต้องใช้ PIN เจ้าของร้าน')}</p>
+    <div className="mt-3 rounded-2xl border border-dashed border-line p-4">
+      <p className="flex items-center gap-2 text-sm font-semibold"><RotateCcw className="size-4 text-cobalt" aria-hidden /> {tx('Reset the demo data', 'รีเซ็ตข้อมูลสาธิต')}</p>
+      <p className="mt-0.5 text-xs text-muted">{tx('Reseeds the database for everyone. Needs the owner PIN.', 'สร้างข้อมูลใหม่สำหรับทุกคน ต้องใช้ PIN เจ้าของร้าน')}</p>
       {open ? (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); void go(); }}>
           <input className="input max-w-32 font-mono tracking-widest" inputMode="numeric" maxLength={4} autoFocus placeholder={DEMO_PINS.admin}
@@ -452,10 +580,14 @@ function ResetDemo() {
 function Footer() {
   const tx = useTx();
   return (
-    <footer className="bg-plum-deep px-4 py-10 text-center text-cream/60">
-      <Logo size={36} className="mx-auto opacity-90" />
-      <p className="mt-3 font-display text-lg text-cream">Baan Saffron <span className="text-cream/50">· บ้านแซฟฟรอน</span></p>
-      <p className="mx-auto mt-2 max-w-lg text-xs">{tx('Baan Saffron is fictional. No real payments, emails or personal data. Demo data resets nightly at 04:00 Bangkok time.', 'บ้านแซฟฟรอนเป็นร้านสมมติ ไม่มีการชำระเงิน อีเมล หรือข้อมูลส่วนตัวจริง ข้อมูลสาธิตรีเซ็ตทุกคืนเวลา 04:00 น.')}</p>
+    <footer className="bg-navy px-4 py-10 text-white/70">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 sm:flex-row sm:items-center sm:px-5">
+        <span className="flex items-center gap-3">
+          <Logo size={34} />
+          <span className="font-display text-lg text-white">Baan Saffron <span className="text-white/60">· บ้านแซฟฟรอน</span></span>
+        </span>
+        <p className="max-w-lg text-xs leading-relaxed sm:ml-auto sm:text-right">{tx('Baan Saffron is a fictional restaurant. No real payments, emails or personal data. Demo data resets nightly at 04:00 Bangkok time.', 'บ้านแซฟฟรอนเป็นร้านสมมติ ไม่มีการชำระเงิน อีเมล หรือข้อมูลส่วนตัวจริง ข้อมูลสาธิตรีเซ็ตทุกคืนเวลา 04:00 น.')}</p>
+      </div>
     </footer>
   );
 }
