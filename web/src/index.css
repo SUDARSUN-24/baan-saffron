@@ -26,19 +26,9 @@
   --color-mango: #ffb547;
   --color-teal: #1f8a83;
 
-  /* Back-office screens (owner, floor): quiet neutrals so the data and the few actions stand out */
-  --color-con-bg: #f6f4f1;
-  --color-con-surface: #ffffff;
-  --color-con-subtle: #f2efea;
-  --color-con-line: #e7e2da;
-  --color-con-line-strong: #d6cec3;
-  --color-con-text: #241b16;
-  --color-con-muted: #6b6058;
-
   /* Kitchen (dark, high contrast) */
   --color-kds-bg: #0c0d10;
-  --color-kds-col: #131519;
-  --color-kds-card: #1b1e23;
+  --color-kds-card: #17191e;
   --color-kds-line: #2a2e36;
   --color-kds-text: #f4f1ea;
   --color-kds-dim: #9aa0aa;
@@ -192,30 +182,6 @@ html[lang="th"] body { line-height: 1.55; }
   font: inherit; color: var(--color-ink); outline: none;
 }
 .input:focus { border-color: var(--color-saffron); box-shadow: 0 0 0 3px rgb(232 163 61 / 0.25); }
-
-@layer components {
-/* Back-office surfaces and buttons: flat, one border, no gradients */
-.panel { background: var(--color-con-surface); border: 1px solid var(--color-con-line); border-radius: 0.875rem; box-shadow: 0 1px 2px rgb(36 27 22 / 0.04); }
-.cbtn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2.25rem; padding: 0 0.9rem;
-  border-radius: 0.6rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s;
-}
-.cbtn:disabled { opacity: .5; cursor: not-allowed; }
-.cbtn-primary { background: var(--color-chili); color: #fff; }
-.cbtn-primary:hover:not(:disabled) { background: var(--color-chili-deep); }
-.cbtn-dark { background: var(--color-con-text); color: #fff; }
-.cbtn-dark:hover:not(:disabled) { background: #000; }
-.cbtn-ok { background: var(--color-leaf); color: #fff; }
-.cbtn-ok:hover:not(:disabled) { background: #4a6230; }
-.cbtn-outline { background: var(--color-con-surface); color: var(--color-con-text); border: 1px solid var(--color-con-line-strong); }
-.cbtn-outline:hover:not(:disabled) { background: var(--color-con-subtle); }
-.cinput {
-  width: 100%; height: 2.25rem; border-radius: 0.6rem; border: 1px solid var(--color-con-line-strong); background: #fff; padding: 0 0.75rem;
-  font: inherit; font-size: 0.875rem; color: var(--color-con-text); outline: none;
-}
-.cinput:focus { border-color: var(--color-saffron-deep); box-shadow: 0 0 0 3px rgb(232 163 61 / 0.22); }
-.eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-con-muted); }
-}
 
 :focus-visible { outline: 3px solid var(--color-saffron); outline-offset: 2px; }
 

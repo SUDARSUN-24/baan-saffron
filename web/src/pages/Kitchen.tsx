@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellOff, Check, CircleCheck, Circle, Crown, Flame, Lock, StickyNote, Undo2, Users, Zap } from 'lucide-react';
 import { KITCHEN_LATE_MIN, KITCHEN_WARN_MIN } from '../../../shared/config';
 import type { ItemStatus, KitchenOrder } from '../lib/types-extra';
 import { endpoints } from '../lib/api';
@@ -11,19 +10,16 @@ import { chimeOrder, unlockSound } from '../lib/sound';
 import { clock, cx, elapsed } from '../lib/format';
 import { storage } from '../lib/storage';
 import { PinGate, usePin } from '../components/PinGate';
-import { LiveBadge, Logo, Spinner, useNow, useToast } from '../components/ui';
-import { ConsoleLang, Divider, Segmented, ToolButton, useTx } from '../components/console';
+import { LangToggle, LiveBadge, Logo, Spinner, useNow, useToast } from '../components/ui';
 
 export default function Kitchen() {
   return <PinGate role="kitchen" dark><KitchenScreen /></PinGate>;
 }
 
 type Sort = 'oldest' | 'priority';
-type Level = 'ok' | 'warn' | 'late' | 'ready';
 
 function KitchenScreen() {
   const { t } = useLang();
-  const tx = useTx();
   const { pin, lock, onAuthError } = usePin();
   const qc = useQueryClient();
   const toast = useToast();
@@ -66,181 +62,133 @@ function KitchenScreen() {
     list.sort((a, b) => (sort === 'priority' ? prio(b) - prio(a) : 0) || a.createdAt - b.createdAt);
     return list;
   }, [q.data, sort]);
-  const cols: { id: string; title: string; items: KitchenOrder[]; dot: string; empty: string }[] = [
-    { id: 'received', title: t('kds.new'), items: orders.filter((o) => o.status === 'received'), dot: 'bg-sky-400', empty: t('kds.emptySub') },
-    { id: 'preparing', title: t('kds.cooking'), items: orders.filter((o) => o.status === 'preparing'), dot: 'bg-amber-400', empty: tx('Start a ticket to move it here', 'กดเริ่มที่ออเดอร์เพื่อย้ายมาที่นี่') },
-    { id: 'ready', title: t('kds.ready'), items: orders.filter((o) => o.status === 'ready'), dot: 'bg-ok', empty: tx('Finished dishes wait here for a server', 'อาหารที่เสร็จแล้วรอพนักงานมารับที่นี่') },
+  const cols: { id: string; title: string; items: KitchenOrder[]; accent: string }[] = [
+    { id: 'received', title: t('kds.new'), items: orders.filter((o) => o.status === 'received'), accent: 'bg-sky-400' },
+    { id: 'preparing', title: t('kds.cooking'), items: orders.filter((o) => o.status === 'preparing'), accent: 'bg-orange-400' },
+    { id: 'ready', title: t('kds.ready'), items: orders.filter((o) => o.status === 'ready'), accent: 'bg-ok' },
   ];
-  const open = orders.filter((o) => o.status !== 'ready').length;
   const late = orders.filter((o) => o.status !== 'ready' && serverNow - o.createdAt >= KITCHEN_LATE_MIN * 60000).length;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-kds-bg text-kds-text lg:h-dvh">
-      <header className="sticky top-0 z-20 border-b border-kds-line bg-kds-bg">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <Logo size={26} />
-            <h1 className="text-lg font-bold">{t('kds.title')}</h1>
-          </Link>
-          <Divider dark />
-          <span className="font-mono text-xl font-semibold tabular">{clock(serverNow, true)}</span>
-          <LiveBadge mode={mode} dark />
-          <Divider dark />
-          <p className="flex items-center gap-3 text-sm">
-            <span><b className="tabular">{open}</b> <span className="text-kds-dim">{tx('open', 'ค้างอยู่')}</span></span>
-            <span className={cx(late ? 'text-late' : 'text-kds-dim')}><b className="tabular">{late}</b> {tx('late', 'ล่าช้า')}</span>
-          </p>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            <Segmented dark size="sm" label={tx('Sort tickets', 'เรียงออเดอร์')} value={sort}
-              onChange={(s) => { setSort(s); storage.set('bs-kds-sort', s); }}
-              options={[{ id: 'oldest', label: t('kds.sortOldest') }, { id: 'priority', label: t('kds.sortPriority') }]} />
-            <ToolButton dark icon={sound ? Bell : BellOff} label={t('kds.sound')} pressed={sound}
-              onClick={() => { if (!sound && unlockSound()) chimeOrder(); setSound((s) => !s); }} />
-            <ConsoleLang dark />
-            <ToolButton dark icon={Lock} label={t('pin.lock')} onClick={lock} />
+    <div className="min-h-dvh bg-kds-bg text-kds-text">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-kds-line bg-kds-bg/95 px-4 py-3 backdrop-blur">
+        <Link to="/" className="flex items-center gap-2"><Logo size={30} /><h1 className="font-display text-xl font-semibold">{t('kds.title')}</h1></Link>
+        <span className="font-mono text-2xl font-bold tabular">{clock(serverNow, true)}</span>
+        <LiveBadge mode={mode} dark />
+        <div className="flex gap-2 text-sm font-bold">
+          <span className="rounded-lg bg-kds-card px-2.5 py-1 tabular">{orders.filter((o) => o.status !== 'ready').length} open</span>
+          {late > 0 && <span className="rounded-lg bg-late/20 px-2.5 py-1 text-late tabular">{late} late</span>}
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="flex rounded-full bg-kds-line p-0.5 text-xs font-bold">
+            {(['oldest', 'priority'] as const).map((s) => (
+              <button key={s} aria-pressed={sort === s} onClick={() => { setSort(s); storage.set('bs-kds-sort', s); }}
+                className={cx('rounded-full px-3 py-1.5', sort === s ? 'bg-kds-text text-kds-bg' : 'text-kds-dim')}>
+                {s === 'oldest' ? t('kds.sortOldest') : t('kds.sortPriority')}
+              </button>
+            ))}
           </div>
+          <button onClick={() => { if (!sound && unlockSound()) chimeOrder(); setSound((s) => !s); }} aria-pressed={sound}
+            className={cx('rounded-full px-3 py-1.5 text-xs font-bold', sound ? 'bg-ok text-kds-bg' : 'bg-kds-line text-kds-dim')}>
+            {sound ? '🔔' : '🔕'} {t('kds.sound')}
+          </button>
+          <LangToggle dark />
+          <button onClick={lock} className="rounded-full bg-kds-line px-3 py-1.5 text-xs font-bold text-kds-dim">🔒 {t('pin.lock')}</button>
         </div>
       </header>
 
-      <main className="min-h-0 flex-1">
-        {q.isLoading ? (
-          <div className="grid place-items-center py-32"><Spinner className="size-10" /></div>
-        ) : (
-          <div className="grid h-full gap-3 p-3 lg:grid-cols-3">
-            {cols.map((col) => (
-              <section key={col.id} aria-labelledby={`col-${col.id}`} className="flex min-h-0 min-w-0 flex-col rounded-xl bg-kds-col">
-                <h2 id={`col-${col.id}`} className="flex items-center gap-2 px-4 pt-3 pb-2.5 text-sm font-bold">
-                  <span className={cx('size-2 rounded-full', col.dot)} aria-hidden />
-                  {col.title}
-                  <span className="ml-auto rounded-md bg-kds-line px-2 py-0.5 text-xs text-kds-text tabular">{col.items.length}</span>
-                </h2>
-                <div className="flex-1 space-y-3 px-2.5 pb-2.5 lg:overflow-y-auto">
-                  {col.items.map((o) => <Ticket key={o.id} o={o} now={serverNow} fresh={fresh.has(o.id)} act={act} pin={pin} />)}
-                  {!col.items.length && (
-                    <div className="grid place-items-center rounded-lg border border-dashed border-kds-line px-4 py-12 text-center">
-                      <p className="text-sm font-semibold text-kds-dim">{col.id === 'received' ? t('kds.empty') : tx('Nothing here', 'ยังไม่มีออเดอร์')}</p>
-                      <p className="mt-1 max-w-56 text-xs text-kds-dim/80">{col.empty}</p>
-                    </div>
-                  )}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-      </main>
+      <main>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-3 text-xs text-kds-dim">
+        <span><span className="inline-block size-2.5 rounded-sm bg-ok" /> &lt; {KITCHEN_WARN_MIN} {t('common.min')}</span>
+        <span><span className="inline-block size-2.5 rounded-sm bg-warn" /> {KITCHEN_WARN_MIN}–{KITCHEN_LATE_MIN} {t('common.min')}</span>
+        <span><span className="inline-block size-2.5 rounded-sm bg-late" /> &gt; {KITCHEN_LATE_MIN} {t('common.min')}</span>
+        <span className="ml-auto">👆 {t('kds.tapItem')}</span>
+      </div>
 
-      <footer className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-kds-line px-4 py-2 text-xs text-kds-dim">
-        <span className="font-semibold">{tx('Ticket age', 'อายุออเดอร์')}</span>
-        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-ok" />{tx(`under ${KITCHEN_WARN_MIN} min`, `ไม่ถึง ${KITCHEN_WARN_MIN} นาที`)}</span>
-        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-warn" />{KITCHEN_WARN_MIN}–{KITCHEN_LATE_MIN} {t('common.min')}</span>
-        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-late" />{tx(`over ${KITCHEN_LATE_MIN} min`, `เกิน ${KITCHEN_LATE_MIN} นาที`)}</span>
-        <span className="ml-auto">{t('kds.tapItem')}</span>
-      </footer>
+      {q.isLoading ? (
+        <div className="grid place-items-center py-32"><Spinner className="size-10" /></div>
+      ) : (
+        <div className="grid gap-4 p-4 lg:grid-cols-3">
+          {cols.map((col) => (
+            <section key={col.id} className="min-w-0">
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold tracking-[0.15em] text-kds-dim uppercase">
+                <span className={cx('size-2.5 rounded-full', col.accent)} />{col.title}
+                <span className="rounded-md bg-kds-card px-2 py-0.5 text-kds-text tabular">{col.items.length}</span>
+              </h2>
+              <div className="space-y-4">
+                {col.items.map((o) => <Ticket key={o.id} o={o} now={serverNow} fresh={fresh.has(o.id)} act={act} pin={pin} />)}
+                {!col.items.length && (
+                  <div className="rounded-2xl border-2 border-dashed border-kds-line px-4 py-10 text-center text-kds-dim">
+                    {col.id === 'received' ? <><p className="text-3xl">🍳</p><p className="mt-2 font-bold">{t('kds.empty')}</p><p className="text-xs">{t('kds.emptySub')}</p></> : '—'}
+                  </div>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      </main>
     </div>
   );
 }
 
 const NEXT: Record<string, ItemStatus> = { received: 'preparing', preparing: 'ready', ready: 'preparing' };
 
-const LEVEL: Record<Level, { stripe: string; timer: string }> = {
-  ok: { stripe: 'bg-ok', timer: 'bg-ok/12 text-ok' },
-  warn: { stripe: 'bg-warn', timer: 'bg-warn/15 text-warn' },
-  late: { stripe: 'bg-late', timer: 'bg-late text-kds-bg animate-pulse-late' },
-  ready: { stripe: 'bg-kds-line', timer: 'text-kds-dim' },
-};
-
-function Tag({ icon: I, children, className }: { icon?: typeof Zap; children: string; className: string }) {
-  return (
-    <span className={cx('inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.7rem] font-bold tracking-wide uppercase', className)}>
-      {I && <I className="size-3" aria-hidden />}{children}
-    </span>
-  );
-}
-
-function ItemMark({ status }: { status: ItemStatus }) {
-  if (status === 'ready') return <CircleCheck className="size-5 text-ok" aria-hidden />;
-  if (status === 'preparing') return <Flame className="size-5 text-amber-400" aria-hidden />;
-  return <Circle className="size-5 text-kds-dim/70" aria-hidden />;
-}
-
 function Ticket({ o, now, fresh, act, pin }: { o: KitchenOrder; now: number; fresh: boolean; act: (fn: () => Promise<unknown>) => Promise<void>; pin: string }) {
   const { t, L, lang } = useLang();
   const age = now - o.createdAt;
   const mins = age / 60000;
-  const level: Level = o.status === 'ready' ? 'ready' : mins >= KITCHEN_LATE_MIN ? 'late' : mins >= KITCHEN_WARN_MIN ? 'warn' : 'ok';
-  const done = o.items.filter((i) => i.status === 'ready').length;
+  const level = o.status === 'ready' ? 'ready' : mins >= KITCHEN_LATE_MIN ? 'late' : mins >= KITCHEN_WARN_MIN ? 'warn' : 'ok';
+  const ring = { ok: 'border-ok/60', warn: 'border-warn', late: 'border-late animate-pulse-late', ready: 'border-ok' }[level];
+  const timer = { ok: 'bg-ok text-kds-bg', warn: 'bg-warn text-kds-bg', late: 'bg-late text-kds-bg', ready: 'bg-kds-line text-ok' }[level];
 
   return (
-    <article className={cx('relative overflow-hidden rounded-lg border border-kds-line bg-kds-card', fresh && 'animate-pop ring-2 ring-sky-400/70')}>
-      <span className={cx('absolute inset-y-0 left-0 w-1', LEVEL[level].stripe)} aria-hidden />
-      <header className="flex items-center gap-3 py-2.5 pr-3 pl-4">
-        <div className="text-2xl leading-none font-extrabold tracking-tight">{o.tableId}</div>
+    <article className={cx('overflow-hidden rounded-2xl border-2 bg-kds-card shadow-xl', ring, fresh && 'animate-pop ring-4 ring-sky-400/60')}>
+      <header className="flex items-start gap-3 border-b border-kds-line p-3">
+        <div className="grid size-14 shrink-0 place-items-center rounded-xl bg-kds-text font-display text-2xl font-bold text-kds-bg">{o.tableId}</div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-kds-dim tabular">#{o.number} · {clock(o.createdAt)} · {done}/{o.items.length} {t('status.ready').toLowerCase()}</p>
-          {(o.rush || o.large || o.vip) && (
-            <div className="mt-1 flex flex-wrap gap-1">
-              {o.rush && <Tag icon={Zap} className="bg-late/15 text-late">{t('kds.rush')}</Tag>}
-              {o.large && <Tag icon={Users} className="bg-sky-400/15 text-sky-300">{t('kds.large')}</Tag>}
-              {o.vip && <Tag icon={Crown} className="bg-turmeric/15 text-turmeric">{t('kds.vip')}</Tag>}
-            </div>
-          )}
+          <p className="text-lg font-bold">#{o.number} <span className="text-sm font-semibold text-kds-dim">· {clock(o.createdAt)}</span></p>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {o.rush && <span className="rounded-md bg-late px-2 py-0.5 text-xs font-black text-kds-bg uppercase">⚡ {t('kds.rush')}</span>}
+            {o.large && <span className="rounded-md bg-sky-400 px-2 py-0.5 text-xs font-black text-kds-bg uppercase">{t('kds.large')}</span>}
+            {o.vip && <span className="rounded-md bg-turmeric px-2 py-0.5 text-xs font-black text-kds-bg uppercase">★ {t('kds.vip')}</span>}
+          </div>
         </div>
-        <div className={cx('rounded-md px-2 py-1 font-mono text-lg font-semibold tabular', LEVEL[level].timer)} title="Time since order">
+        <div className={cx('rounded-xl px-2.5 py-1.5 text-center font-mono text-xl font-bold tabular', timer)} title="Time since order">
           {elapsed(o.status === 'ready' && o.readyAt ? o.readyAt - o.createdAt : age)}
         </div>
       </header>
-
-      {o.note && (
-        <p className="mx-3 mb-2 ml-4 flex items-start gap-2 rounded-md bg-warn/10 px-2.5 py-1.5 text-sm font-semibold text-warn">
-          <StickyNote className="mt-0.5 size-4 shrink-0" aria-hidden />{o.note}
-        </p>
-      )}
-
-      <ul className="border-t border-kds-line">
+      {o.note && <p className="border-b border-kds-line bg-warn/10 px-3 py-2 text-sm font-semibold text-warn">📝 {o.note}</p>}
+      <ul className="divide-y divide-kds-line">
         {o.items.map((i) => (
-          <li key={i.id} className="border-b border-kds-line/60 last:border-b-0">
+          <li key={i.id}>
             <button disabled={o.status === 'ready'} onClick={() => act(() => endpoints.kitchenItem(pin, i.id, NEXT[i.status] ?? 'preparing'))}
-              aria-label={`${i.qty} × ${L(i.name)}: ${t(`status.${i.status}` as 'status.ready')}`}
-              className="flex w-full items-start gap-3 py-2 pr-3 pl-4 text-left transition-colors hover:bg-white/[0.03] disabled:hover:bg-transparent">
-              <span className="mt-0.5"><ItemMark status={i.status} /></span>
-              <span className="w-7 shrink-0 pt-px font-mono text-base font-bold tabular">{i.qty}×</span>
-              <span className={cx('min-w-0 flex-1', i.status === 'ready' && 'opacity-55')}>
-                <span className={cx('block text-base leading-snug font-semibold', i.status === 'ready' && 'line-through decoration-kds-dim')}>{L(i.name)}</span>
+              className={cx('flex w-full items-start gap-3 px-3 py-2.5 text-left transition hover:bg-kds-line/50 disabled:hover:bg-transparent', i.status === 'ready' && 'opacity-80')}>
+              <span className="grid min-w-9 place-items-center rounded-lg bg-kds-line py-1 text-lg font-black tabular">{i.qty}</span>
+              <span className="min-w-0 flex-1">
+                <span className={cx('block text-lg leading-tight font-bold', i.status === 'ready' && 'line-through')}>{L(i.name)}</span>
                 {lang === 'en' && <span className="block text-xs text-kds-dim">{i.name.th}</span>}
-                {i.options.length > 0 && <span className="mt-0.5 block text-sm text-amber-200/90">{i.options.map((x) => L(x.name)).join(' · ')}</span>}
-                {i.combo.length > 0 && <span className="mt-0.5 block text-xs text-kds-dim">+ {i.combo.map((c) => L(c)).join(', ')}</span>}
-                {i.note && <span className="mt-0.5 block text-sm font-semibold text-warn">“{i.note}”</span>}
+                {i.options.length > 0 && <span className="mt-0.5 block text-sm font-semibold text-orange-300">{i.options.map((x) => L(x.name)).join(' · ')}</span>}
+                {i.combo.length > 0 && <span className="mt-0.5 block text-xs text-kds-dim">↳ {i.combo.map((c) => L(c)).join(', ')}</span>}
+                {i.note && <span className="mt-0.5 block text-sm font-bold text-warn">“{i.note}”</span>}
+              </span>
+              <span className={cx('mt-1 shrink-0 rounded-md px-2 py-0.5 text-[0.7rem] font-black uppercase',
+                i.status === 'ready' ? 'bg-ok/20 text-ok' : i.status === 'preparing' ? 'bg-orange-400/20 text-orange-300' : 'bg-sky-400/20 text-sky-300')}>
+                {i.status === 'ready' ? '✓' : i.status === 'preparing' ? '🔥' : '•'} {t(`status.${i.status}` as 'status.ready')}
               </span>
             </button>
           </li>
         ))}
       </ul>
-
-      <footer className="flex gap-2 border-t border-kds-line py-2.5 pr-3 pl-4">
-        <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { rush: !o.rush }))} aria-pressed={o.rush} title={t('kds.rush')}
-          className={cx('inline-flex h-11 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold transition-colors',
-            o.rush ? 'border-late/50 bg-late/15 text-late' : 'border-kds-line text-kds-dim hover:text-kds-text')}>
-          <Zap className="size-4" aria-hidden /><span>{t('kds.rush')}</span>
-        </button>
-        {o.status === 'received' && (
-          <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'preparing' }))}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-amber-400 text-base font-bold text-kds-bg hover:bg-amber-300">
-            <Flame className="size-4" aria-hidden />{t('kds.start')}
-          </button>
-        )}
-        {o.status === 'preparing' && (
-          <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'ready' }))}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-ok text-base font-bold text-kds-bg hover:brightness-110">
-            <Check className="size-5" aria-hidden />{t('kds.done')}
-          </button>
-        )}
+      <footer className="flex gap-2 border-t border-kds-line p-3">
+        <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { rush: !o.rush }))}
+          className={cx('rounded-xl px-3 py-3 text-sm font-bold', o.rush ? 'bg-late text-kds-bg' : 'bg-kds-line text-kds-dim')} aria-pressed={o.rush}>⚡ {t('kds.rush')}</button>
+        {o.status === 'received' && <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'preparing' }))} className="flex-1 rounded-xl bg-orange-400 py-3 text-base font-black text-kds-bg">🔥 {t('kds.start')}</button>}
+        {o.status === 'preparing' && <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'ready' }))} className="flex-1 rounded-xl bg-ok py-3 text-base font-black text-kds-bg">✓ {t('kds.done')}</button>}
         {o.status === 'ready' && (
           <>
-            <span className="flex h-11 flex-1 items-center justify-center rounded-lg bg-ok/10 text-sm font-semibold text-ok">{t('kds.waitingPickup')}</span>
-            <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'preparing' }))} title={t('kds.undo')}
-              className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-kds-line px-3 text-sm font-semibold text-kds-dim hover:text-kds-text">
-              <Undo2 className="size-4" aria-hidden /><span className="hidden xl:inline">{t('kds.undo')}</span><span className="sr-only xl:hidden">{t('kds.undo')}</span>
-            </button>
+            <span className="flex flex-1 items-center justify-center rounded-xl bg-kds-line text-sm font-bold text-ok">🛎️ {t('kds.waitingPickup')}</span>
+            <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'preparing' }))} className="rounded-xl bg-kds-line px-3 text-xs font-bold text-kds-dim">↶ {t('kds.undo')}</button>
           </>
         )}
       </footer>
