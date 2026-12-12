@@ -69,9 +69,9 @@ function AdminScreen() {
           <Link to="/" className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-xl font-semibold">{tx('Owner', 'เจ้าของร้าน')}</span></Link>
           <LiveBadge mode={mode} />
           <div className="ml-auto flex items-center gap-2">
-            <button onClick={() => setConfirmReset(true)} className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-cocoa"><RotateCcw className="size-3.5" aria-hidden /> {tx('Reset demo', 'รีเซ็ตเดโม')}</button>
+            <button onClick={() => setConfirmReset(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-line px-4 text-sm font-bold text-cocoa hover:bg-sand"><RotateCcw className="size-4" aria-hidden /> {tx('Reset demo', 'รีเซ็ตเดโม')}</button>
             <LangToggle />
-            <button onClick={lock} className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-cocoa"><Lock className="size-3.5" aria-hidden /> {tx('Lock', 'ล็อก')}</button>
+            <button onClick={lock} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-line px-4 text-sm font-bold text-cocoa hover:bg-sand"><Lock className="size-4" aria-hidden /> {tx('Lock', 'ล็อก')}</button>
           </div>
         </div>
         <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 no-scrollbar" aria-label="Sections">
@@ -148,7 +148,7 @@ function Overview({ range, setRange }: { range: 'today' | '7d'; setRange: (r: 't
             <div className="mb-1 flex flex-wrap items-baseline gap-x-3">
               <h2 className="font-display text-xl font-semibold">{range === 'today' ? tx('Sales by hour', 'ยอดขายรายชั่วโมง') : tx('Sales by day', 'ยอดขายรายวัน')}</h2>
               <p className="text-xs text-muted">{tx('Paid bills, excluding tips · Bangkok time', 'บิลที่ชำระแล้ว ไม่รวมทิป · เวลากรุงเทพฯ')}</p>
-              <button className="ml-auto text-xs font-bold text-cocoa underline decoration-dotted underline-offset-4" onClick={() => setTableView((v) => !v)}>
+              <button className="ml-auto min-h-10 rounded-full border-2 border-line px-4 text-sm font-bold text-cocoa hover:bg-sand" onClick={() => setTableView((v) => !v)}>
                 {tableView ? tx('Show chart', 'แสดงกราฟ') : tx('Show as table', 'แสดงเป็นตาราง')}
               </button>
             </div>
@@ -272,7 +272,7 @@ function SalesChart({ s, tableView }: { s: StatsView; tableView: boolean }) {
 
   return (
     <div className="relative mt-4 grid grid-cols-[2.6rem_1fr] gap-2">
-      <div className="relative h-56 text-right text-[0.68rem] text-muted tabular" aria-hidden>
+      <div className="relative h-56 text-right text-xs text-muted tabular" aria-hidden>
         {ticks.map((t) => <span key={t} className="absolute right-0" style={{ bottom: `${(t / max) * 100}%`, transform: 'translateY(50%)' }}>{compact(t)}</span>)}
       </div>
       <div>
@@ -286,7 +286,7 @@ function SalesChart({ s, tableView }: { s: StatsView; tableView: boolean }) {
                 {hover === i && <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-cocoa/25" />}
                 <div className="relative w-[62%] max-w-6 origin-bottom rounded-t-[4px] transition-opacity" style={{ height: `${(b.value / max) * 100}%`, minHeight: b.value ? 2 : 0, background: SERIES, opacity: hover == null || hover === i ? 1 : 0.55, animation: `grow-y .8s cubic-bezier(.2,.8,.2,1) ${i * 35}ms both` }}>
                   {i === peak && b.value > 0 && hover == null && (
-                    <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[0.68rem] font-bold whitespace-nowrap text-ink tabular">{compact(b.value)}</span>
+                    <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-bold whitespace-nowrap text-ink tabular">{compact(b.value)}</span>
                   )}
                 </div>
                 {hover === i && (
@@ -300,7 +300,7 @@ function SalesChart({ s, tableView }: { s: StatsView; tableView: boolean }) {
             ))}
           </div>
         </div>
-        <div className="mt-1.5 flex text-[0.68rem] text-muted" aria-hidden>
+        <div className="mt-1.5 flex text-xs text-muted" aria-hidden>
           {bars.map((b, i) => <span key={b.key} className={cx('flex-1 text-center', s.range === 'today' && bars.length > 10 && i % 2 === 1 && 'invisible sm:visible')}>{b.label}</span>)}
         </div>
       </div>
@@ -552,7 +552,7 @@ function QrCodes() {
               <p className="mt-2 font-display text-4xl font-semibold">{id}</p>
               <QR value={url} size={150} className="mt-2 rounded-lg" />
               <p className="mt-2 text-sm font-bold">{tx('Scan to order', 'สแกนเพื่อสั่งอาหาร')} · สแกนสั่งอาหาร</p>
-              <p className="mt-1 text-[0.65rem] break-all text-muted">{url.replace(/^https?:\/\//, '')}</p>
+              <p className="mt-1 text-xs break-all text-muted">{url.replace(/^https?:\/\//, '')}</p>
               <div className="no-print mt-3 flex w-full items-center justify-between gap-2 border-t border-line pt-3 text-xs">
                 <span className="text-muted">{t?.since ? ago(t.since, now, lang) : tx('Empty', 'ว่าง')}</span>
                 <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-chili">{tx('Open', 'เปิด')}<ArrowUpRight className="size-3.5" aria-hidden /></a>

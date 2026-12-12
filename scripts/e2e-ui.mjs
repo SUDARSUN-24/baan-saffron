@@ -67,10 +67,10 @@ try {
   const guest = await open(`/t/${TABLE}`, true);
   const kitchen = await open('/kitchen', false);
 
-  await dish(guest, 'Butter Chicken Panang');
+  await dish(guest, 'Tom Yum Goong');
   await shot(guest, 'item-sheet');
   await click(guest, 'Add', { inDialog: true });
-  await dish(guest, 'Thai Tea Masala Chai');
+  await dish(guest, 'Cha Yen (Thai Iced Tea)');
   await click(guest, 'Add', { inDialog: true });
   await click(guest, 'View cart');
   await shot(guest, 'cart');

@@ -180,10 +180,10 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
               </span>
               {tabs.map((x) => (
                 <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
-                  className={cx('relative z-10 flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-bold transition', tab === x.id ? 'text-chili' : 'text-muted')}>
+                  className={cx('relative z-10 flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold transition', tab === x.id ? 'text-chili' : 'text-muted')}>
                   <x.icon className={cx('size-5 transition duration-300', tab === x.id ? '-translate-y-0.5 scale-110' : '')} strokeWidth={tab === x.id ? 2.4 : 2} aria-hidden />
                   {t(x.label)}
-                  {!!x.badge && <span className="absolute top-1.5 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-chili px-1 text-[0.65rem] text-white tabular">{x.badge}</span>}
+                  {!!x.badge && <span className="absolute top-1.5 left-[calc(50%+0.4rem)] grid min-w-5 place-items-center rounded-full bg-chili px-1 text-[0.7rem] text-white tabular">{x.badge}</span>}
                 </button>
               ))}
             </div>

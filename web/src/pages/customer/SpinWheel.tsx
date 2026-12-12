@@ -61,7 +61,7 @@ export function SpinWheel({ sessionId, disabled, onDone }: { sessionId: string; 
                 <g key={p.id}>
                   <path d={`M100 100 L${x1} ${y1} A96 96 0 0 1 ${x2} ${y2} Z`} fill={p.color} stroke="#FFFAF2" strokeWidth="2" />
                   <text x={tx} y={ty} transform={`rotate(${mid} ${tx} ${ty})`} textAnchor="middle" dominantBaseline="middle"
-                    fill="#FFFAF2" fontSize="10.5" fontWeight="800" fontFamily="Plus Jakarta Sans, IBM Plex Sans Thai, sans-serif">
+                    fill="#FFFAF2" fontSize="12" fontWeight="800" fontFamily="Plus Jakarta Sans, IBM Plex Sans Thai, sans-serif">
                     {L(p.label)}
                   </text>
                 </g>

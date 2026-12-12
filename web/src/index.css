@@ -195,3 +195,41 @@ html[lang="th"] body { line-height: 1.55; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Saffron-flower cursor (mouse/trackpad only; see components/Cursor.tsx) */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),
+html.has-cursor textarea, html.has-cursor [contenteditable=true] { cursor: text !important; }
+.cursor-layer { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }
+.cursor-dot, .cursor-flower { position: fixed; top: 0; left: 0; opacity: 0; transition: opacity .2s; will-change: transform; }
+.cursor-dot[data-shown], .cursor-flower[data-shown] { opacity: 1; }
+.cursor-dot[data-text], .cursor-flower[data-text] { opacity: 0; }
+.cursor-dot::before {
+  content: ""; position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 999px;
+  background: var(--color-chili); box-shadow: 0 0 0 2px var(--color-cream), 0 1px 4px rgb(0 0 0 / .35);
+  transition: transform .15s ease-out;
+}
+.cursor-dot[data-hover]::before { transform: scale(.6); }
+.cursor-dot[data-down]::before { transform: scale(1.5); }
+.cursor-flower__bloom {
+  position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; display: block;
+  transition: transform .35s cubic-bezier(.3, 1.5, .5, 1);
+}
+.cursor-flower[data-hover] .cursor-flower__bloom { transform: scale(1.45) rotate(45deg); }
+.cursor-flower[data-down] .cursor-flower__bloom { transform: scale(1.1) rotate(45deg); transition-duration: .12s; }
+.cursor-flower__spin { width: 100%; height: 100%; overflow: visible; animation: cursor-spin 14s linear infinite; }
+.cursor-flower__spin g {
+  fill: rgb(232 163 61 / .14); stroke: var(--color-saffron); stroke-width: 2.5; stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px rgb(42 26 18 / .95)) drop-shadow(0 1px 3px rgb(0 0 0 / .3)); transition: fill .3s;
+}
+.cursor-flower[data-hover] .cursor-flower__spin g { fill: rgb(232 163 61 / .2); }
+.cursor-ripple {
+  position: fixed; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px;
+  border: 2px solid var(--color-saffron); box-shadow: 0 0 0 1px rgb(42 26 18 / .5); animation: cursor-ripple .55s ease-out forwards;
+}
+@keyframes cursor-spin { to { transform: rotate(360deg); } }
+@keyframes cursor-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(4.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cursor-flower__spin { animation: none; }
+  .cursor-flower__bloom, .cursor-dot::before { transition: none; }
+}

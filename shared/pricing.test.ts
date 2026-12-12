@@ -8,7 +8,7 @@ const curry: MenuItem = {
   options: [
     { id: 'spice', name: { en: 'Spice', th: '' }, type: 'single', required: true, choices: [{ id: 'mild', name: { en: 'Mild', th: '' }, price: 0 }, { id: 'hot', name: { en: 'Hot', th: '' }, price: 0 }] },
     { id: 'size', name: { en: 'Size', th: '' }, type: 'single', required: true, choices: [{ id: 'reg', name: { en: 'Reg', th: '' }, price: 0 }, { id: 'lg', name: { en: 'Large', th: '' }, price: 60 }] },
-    { id: 'add', name: { en: 'Add', th: '' }, type: 'multi', required: false, choices: [{ id: 'naan', name: { en: 'Naan', th: '' }, price: 49 }, { id: 'rice', name: { en: 'Rice', th: '' }, price: 29 }] },
+    { id: 'add', name: { en: 'Add', th: '' }, type: 'multi', required: false, choices: [{ id: 'roti', name: { en: 'Roti', th: '' }, price: 49 }, { id: 'rice', name: { en: 'Rice', th: '' }, price: 29 }] },
   ],
 };
 
@@ -16,7 +16,7 @@ const line = (id: string, unit: number, qty: number, categoryId = 'curries') => 
 
 describe('options', () => {
   it('prices required + add-on choices', () => {
-    const opts = resolveOptions(curry, { spice: ['hot'], size: ['lg'], add: ['naan', 'rice'] });
+    const opts = resolveOptions(curry, { spice: ['hot'], size: ['lg'], add: ['roti', 'rice'] });
     expect(unitPrice(curry, opts)).toBe(200 + 60 + 49 + 29);
   });
   it('defaults pick the first required choice', () => {

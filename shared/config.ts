@@ -3,14 +3,14 @@ import type { CouponKind, L10n } from './types';
 export const RESTAURANT = {
   name: 'Baan Saffron',
   nameTh: 'บ้านแซฟฟรอน',
-  tagline: { en: 'Thai–Indian kitchen · Bangkok', th: 'ครัวไทย–อินเดีย · กรุงเทพฯ' },
+  tagline: { en: 'Thai kitchen · Bangkok', th: 'ครัวไทย · กรุงเทพฯ' },
   address: { en: '88 Soi Saffron, Sukhumvit, Bangkok 10110 (fictional)', th: '88 ซอยแซฟฟรอน สุขุมวิท กรุงเทพฯ 10110 (สมมติ)' },
   taxId: '0-0000-00000-00-0 (demo)',
 };
 
 export const TABLE_IDS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'] as const;
 
-export const WIFI = { ssid: 'BaanSaffron_Guest', password: 'masala-mango-88' };
+export const WIFI = { ssid: 'BaanSaffron_Guest', password: 'tomyum-mango-88' };
 
 /** Kitchen ticket timer thresholds (minutes since the order was placed) */
 export const KITCHEN_WARN_MIN = 10;

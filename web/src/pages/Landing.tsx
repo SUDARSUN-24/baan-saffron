@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DEMO_PINS, TEST_CARD } from '../../../shared/config';
@@ -6,7 +6,10 @@ import { endpoints } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { baht, cx } from '../lib/format';
 import { CountUp, FoodArt, LangToggle, Logo, Reveal, Spinner, Steam, useToast } from '../components/ui';
-import { BarChart3, BellRing, ChefHat, ConciergeBell, CreditCard, Database, Flame, KeyRound, MapPin, Radio, RotateCw, ShoppingBag, Smartphone, TrendingUp, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUp, BarChart3, BellRing, ChefHat, Check, ChevronDown, Clock, Code2, ConciergeBell, CreditCard, Database, ExternalLink, Flame, Info, KeyRound, MapPin, PartyPopper, Radio, RotateCcw, RotateCw, ShoppingBag, Smartphone, TrendingUp, Zap, type LucideIcon } from 'lucide-react';
+import { Monitor, Phone, ScaledFrame } from '../components/Frames';
+import { savePin } from '../components/PinGate';
+import { storage } from '../lib/storage';
 
 function useTx() {
   const { lang } = useLang();
@@ -88,10 +91,10 @@ function Hero() {
 }
 
 const SCENE_DISHES = [
-  { emoji: '🍲', color: '#E07B3C', name: { en: 'Butter Chicken Panang', th: 'พะแนงไก่บัตเตอร์' }, opt: { en: 'Thai hot · Large', th: 'เผ็ดแบบไทย · ใหญ่' }, price: 299 },
-  { emoji: '🥭', color: '#F0B35A', name: { en: 'Mango Lassi', th: 'ลัสซี่มะม่วง' }, opt: { en: 'Large · Oat milk', th: 'ใหญ่ · นมโอ๊ต' }, price: 119 },
-  { emoji: '🍜', color: '#D9672E', name: { en: 'Pad Thai Makhani', th: 'ผัดไทยมาคานี' }, opt: { en: 'Medium · + Prawns', th: 'กลาง · + กุ้ง' }, price: 279 },
-  { emoji: '🥟', color: '#C98B2B', name: { en: 'Larb Samosa', th: 'ซาโมซ่าลาบ' }, opt: { en: 'Mild', th: 'ไม่เผ็ด' }, price: 139 },
+  { emoji: '🦐', color: '#D4553A', name: { en: 'Tom Yum Goong', th: 'ต้มยำกุ้งน้ำข้น' }, opt: { en: 'Thai hot · Large', th: 'เผ็ด · ใหญ่' }, price: 299 },
+  { emoji: '🧋', color: '#E89A5A', name: { en: 'Cha Yen', th: 'ชาเย็น' }, opt: { en: 'Large · Boba', th: 'ใหญ่ · ไข่มุก' }, price: 104 },
+  { emoji: '🍜', color: '#F0B35A', name: { en: 'Pad Thai Goong', th: 'ผัดไทยกุ้งสด' }, opt: { en: 'Medium · + Kai dao', th: 'เผ็ดน้อย · + ไข่ดาว' }, price: 204 },
+  { emoji: '🥗', color: '#A9C27A', name: { en: 'Som Tam Thai', th: 'ส้มตำไทย' }, opt: { en: 'Very hot 🔥', th: 'เผ็ดมาก 🔥' }, price: 89 },
 ];
 
 /** A looping, self-playing story: the phone sends a dish, the kitchen ticket lands and cooks. */
@@ -203,36 +206,115 @@ function DishRibbon() {
 }
 
 // ── Screens bento ───────────────────────────────────────────────────────────
+type ScreenId = 'guest' | 'kitchen' | 'staff' | 'admin';
+type ScreenInfo = { id: ScreenId; to: string; pin: string | null; icon: LucideIcon; gradient: string; dark?: boolean; title: string; short: string; tries: string[] };
+
+/** True once the element has come near the screen, so heavy previews load only when someone scrolls to them. */
+function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setSeen(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, seen] as const;
+}
+
 function Screens() {
   const tx = useTx();
+  const [ref, seen] = useSeen<HTMLDivElement>();
+  const [active, setActive] = useState<ScreenId>('guest');
+  const screens: ScreenInfo[] = [
+    { id: 'guest', to: '/t/T3', pin: null, icon: Smartphone, gradient: 'from-chili via-[#c0503a] to-lotus',
+      title: tx('Guest at Table 3', 'ลูกค้าโต๊ะ 3'), short: tx('Menu, shared cart, live tracking, games, split bill', 'เมนู ตะกร้าร่วม ติดตามสด เกม แยกบิล'),
+      tries: [tx('Tap a dish, pick a spice level and add it', 'แตะเมนู เลือกระดับเผ็ด แล้วเพิ่ม'), tx('Open “While you wait” and spin the wheel', 'เปิด “ระหว่างรอ” แล้วหมุนวงล้อ'), tx('Switch the menu to ไทย at the top', 'สลับเมนูเป็น EN ที่ด้านบน')] },
+    { id: 'kitchen', to: '/kitchen', pin: DEMO_PINS.kitchen, icon: Flame, gradient: 'from-[#110c09] via-[#231a14] to-[#3a2c22]',
+      title: tx('Kitchen display', 'จอครัว'), short: tx('One card per table, timers, one-tap ready', 'หนึ่งการ์ดต่อโต๊ะ ตัวจับเวลา แตะครั้งเดียวพร้อม'),
+      tries: [tx('Tap Start on a new table', 'กด เริ่มทำ ที่โต๊ะใหม่'), tx('Tap a dish to mark it ready, tap again to undo', 'แตะจานเพื่อทำเครื่องหมายว่าพร้อม แตะอีกครั้งเพื่อยกเลิก'), tx('Timers turn yellow at 10 min and red at 15', 'ตัวจับเวลาเป็นสีเหลืองที่ 10 นาที แดงที่ 15')] },
+    { id: 'staff', to: '/staff', pin: DEMO_PINS.staff, icon: ConciergeBell, gradient: 'from-leaf via-[#4d6a2f] to-teal',
+      title: tx('Waiter floor', 'หน้าร้าน'), short: tx('Live floor plan, waiter calls, dishes to serve', 'ผังโต๊ะสด การเรียกพนักงาน อาหารพร้อมเสิร์ฟ'),
+      tries: [tx('Answer a call: On my way, then Done', 'ตอบการเรียก: กำลังไป แล้ว เสร็จ'), tx('Mark a ready dish as served', 'กด เสิร์ฟแล้ว ที่อาหารที่พร้อม'), tx('Tap a table to see its details', 'แตะโต๊ะเพื่อดูรายละเอียด')] },
+    { id: 'admin', to: '/admin', pin: DEMO_PINS.admin, icon: BarChart3, gradient: 'from-saffron via-mango to-turmeric', dark: true,
+      title: tx('Owner dashboard', 'แดชบอร์ดเจ้าของร้าน'), short: tx('Sales, menu, sold out, table QR codes', 'ยอดขาย เมนู ของหมด QR โต๊ะ'),
+      tries: [tx('Switch between Today and 7 days', 'สลับ วันนี้ กับ 7 วัน'), tx('Mark a dish sold out under Menu', 'ตั้งเมนูหมดในแท็บ เมนู'), tx('Print the table QR codes', 'พิมพ์ QR โต๊ะ')] },
+  ];
+  const cur = screens.find((s) => s.id === active)!;
+  useEffect(() => {
+    // Public demo PINs: unlock the staff previews so they open straight away (same as the split view)
+    if (!seen) return;
+    savePin('kitchen', DEMO_PINS.kitchen); savePin('staff', DEMO_PINS.staff); savePin('admin', DEMO_PINS.admin);
+  }, [seen]);
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = screens[(i + d + screens.length) % screens.length];
+    setActive(next.id);
+    document.getElementById(`screen-tab-${next.id}`)?.focus();
+  };
+
   return (
     <section className="paper relative px-4 py-20 sm:py-24" aria-labelledby="screens">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <p className="text-xs font-bold tracking-[0.25em] text-chili uppercase">{tx('Four screens · one kitchen', 'สี่หน้าจอ · ครัวเดียว')}</p>
           <h2 id="screens" className="mt-2 max-w-2xl font-display text-4xl leading-tight font-semibold sm:text-5xl">{tx('Open any screen. They all talk to each other.', 'เปิดหน้าจอไหนก็ได้ ทุกจอเชื่อมกันหมด')}</h2>
+          <p className="mt-3 max-w-2xl text-cocoa">{tx('Pick a screen to try it right here. These are the real, live pages, so what you do in one shows up in the others.', 'เลือกหน้าจอเพื่อลองได้ที่นี่ เป็นหน้าจริงที่ทำงานสด สิ่งที่ทำในจอหนึ่งจะขึ้นในจออื่นด้วย')}</p>
         </Reveal>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr] lg:grid-rows-[auto_auto]">
-          <Reveal className="lg:row-span-2">
-            <ScreenCard to="/t/T3" pin={null} tall gradient="from-chili via-[#c0503a] to-lotus" icon={Smartphone}
-              title={tx('Guest at Table 3', 'ลูกค้าโต๊ะ 3')}
-              body={tx('The menu in two languages, with options, combos and a cart shared by the whole table. Live order tracking, mini-games, a prize wheel, split bills and mock PromptPay.', 'เมนูสองภาษา ตัวเลือก คอมโบ ตะกร้าที่ทั้งโต๊ะเห็นร่วมกัน ติดตามออเดอร์สด เกม วงล้อรางวัล แยกบิล และพร้อมเพย์จำลอง')}
-              tags={[tx('Mobile-first', 'ออกแบบเพื่อมือถือ'), 'EN / ไทย', tx('Split bill', 'แยกบิล')]} />
-          </Reveal>
-          <Reveal delay={80}>
-            <ScreenCard to="/kitchen" pin={DEMO_PINS.kitchen} gradient="from-[#110c09] via-[#231a14] to-[#3a2c22]" icon={Flame}
-              title={tx('Kitchen display', 'จอครัว')} body={tx('Tickets arrive with a chime, and timers turn yellow at 10 min and red at 15.', 'ตั๋วเข้าพร้อมเสียง ตัวจับเวลาเป็นสีเหลืองที่ 10 นาที แดงที่ 15')} />
-          </Reveal>
-          <Reveal delay={160}>
-            <ScreenCard to="/staff" pin={DEMO_PINS.staff} gradient="from-leaf via-[#4d6a2f] to-teal" icon={ConciergeBell}
-              title={tx('Waiter floor', 'หน้าร้าน')} body={tx('A live floor plan with waiter calls and dishes ready to serve.', 'ผังโต๊ะสด การเรียกพนักงาน และอาหารพร้อมเสิร์ฟ')} />
-          </Reveal>
-          <Reveal delay={240} className="md:col-span-2">
-            <ScreenCard to="/admin" pin={DEMO_PINS.admin} wide gradient="from-saffron via-mango to-turmeric" dark icon={BarChart3}
-              title={tx('Owner dashboard', 'แดชบอร์ดเจ้าของร้าน')}
-              body={tx('Sales, top dishes, prep times and reviews. Edit the menu, mark a dish sold out across every phone, and print the table QR codes.', 'ยอดขาย เมนูขายดี เวลาเตรียม รีวิว แก้เมนู ตั้งเมนูหมดทุกมือถือทันที และพิมพ์ QR โต๊ะ')} />
-          </Reveal>
+        <div ref={ref} className="mt-10 grid gap-5 lg:grid-cols-[21rem_1fr]">
+          <div role="tablist" aria-label={tx('Screens', 'หน้าจอ')} aria-orientation="vertical" className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+            {screens.map((s, i) => {
+              const on = s.id === active;
+              return (
+                <button key={s.id} id={`screen-tab-${s.id}`} role="tab" aria-selected={on} aria-controls="screen-panel" tabIndex={on ? 0 : -1}
+                  onClick={() => setActive(s.id)} onKeyDown={(e) => onKey(e, i)}
+                  className={cx('group flex w-64 shrink-0 items-center gap-4 rounded-2xl border-2 p-3.5 text-left transition lg:w-auto',
+                    on ? 'border-chili/50 bg-paper shadow-lift' : 'border-transparent bg-paper/50 hover:border-line hover:bg-paper')}>
+                  <span className={cx('grid size-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br shadow-soft transition-transform duration-300 group-hover:-rotate-6', s.gradient, s.dark ? 'text-ink' : 'text-white', on && 'scale-105')}>
+                    <s.icon className="size-7" strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-xl leading-tight font-semibold">{s.title}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-muted">{s.short}</span>
+                    <span className={cx('mt-1.5 inline-block rounded-full px-2 py-0.5 font-mono text-xs font-bold', on ? 'bg-chili/10 text-chili' : 'bg-sand text-cocoa')}>{s.pin ? `PIN ${s.pin}` : tx('No PIN', 'ไม่ต้องใช้ PIN')}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div id="screen-panel" role="tabpanel" aria-labelledby={`screen-tab-${active}`} className="grain relative overflow-hidden rounded-[1.8rem] bg-plum-deep p-4 text-cream shadow-lift sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+              <span className="inline-flex items-center gap-2 font-bold whitespace-nowrap"><span className="size-2 animate-pulse rounded-full bg-emerald-400" aria-hidden />{tx('Live preview', 'ตัวอย่างสด')}</span>
+              <span className="text-cream/60">{tx('This is the real screen, click around.', 'นี่คือหน้าจอจริง ลองคลิกได้เลย')}</span>
+            </div>
+            <div className={cx(cur.id === 'guest' && 'sm:grid sm:grid-cols-[1fr_17rem] sm:items-center sm:gap-6')}>
+            <div className="flex h-[30rem] flex-col sm:h-[32rem]">
+              {!seen ? <div className="grid flex-1 place-items-center"><Spinner className="size-8" /></div>
+                : cur.id === 'guest'
+                  ? <Phone key="guest" src={cur.to} title={cur.title} />
+                  : <Monitor><ScaledFrame key={cur.id} src={cur.to} title={cur.title} hidden={false} /></Monitor>}
+            </div>
+            <div className={cx('mt-4 grid gap-4', cur.id === 'guest' ? 'sm:mt-0' : 'sm:grid-cols-[1fr_auto] sm:items-end')}>
+              <div>
+                <p className="text-xs font-bold tracking-[0.2em] text-turmeric uppercase">{tx('Things to try', 'ลองทำดู')}</p>
+                <ol className="mt-2 grid gap-1.5 text-sm">
+                  {cur.tries.map((x, i) => (
+                    <li key={x} className="flex items-start gap-2.5">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-bold text-turmeric tabular">{i + 1}</span>
+                      <span className="pt-0.5 text-cream/85">{x}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <Link to={cur.to} className="btn btn-saffron justify-self-start px-5 py-3">{tx('Open full screen', 'เปิดเต็มจอ')} <ArrowRight className="size-4" aria-hidden /></Link>
+            </div>
+            </div>
+          </div>
         </div>
 
         <Reveal delay={100}>
@@ -251,29 +333,6 @@ function Screens() {
 
 function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="rounded-md border border-line border-b-[3px] bg-white px-1.5 py-0.5 font-mono text-[0.8rem] font-bold text-ink">{children}</kbd>;
-}
-
-function ScreenCard({ to, pin, title, body, icon: I, gradient, tags, tall = false, wide = false, dark = false }: {
-  to: string; pin: string | null; title: string; body: string; icon: LucideIcon; gradient: string; tags?: string[]; tall?: boolean; wide?: boolean; dark?: boolean;
-}) {
-  const tx = useTx();
-  return (
-    <Link to={to} className={cx('glow-ring group lift flex h-full overflow-hidden rounded-[1.6rem] bg-paper shadow-soft', wide ? 'flex-col sm:flex-row' : 'flex-col')}>
-      <div className={cx('grain relative shrink-0 overflow-hidden bg-gradient-to-br', gradient, tall ? 'h-56 lg:h-72' : wide ? 'h-36 sm:h-auto sm:w-56' : 'h-36')}>
-        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,.35) 0 1px, transparent 1px 16px)' }} />
-        <span className={cx('absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_10px_20px_rgba(0,0,0,.35)] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6', dark ? 'text-ink' : 'text-white')} aria-hidden><I className={tall ? 'size-24' : 'size-16'} strokeWidth={1.5} /></span>
-        <span className={cx('absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 font-mono text-xs font-bold tracking-widest backdrop-blur', dark ? 'bg-ink/15 text-ink' : 'bg-black/25 text-white')}>
-          {pin ? `PIN ${pin}` : tx('No PIN', 'ไม่ต้องใช้ PIN')}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <p className="font-display text-2xl font-semibold">{title}</p>
-        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{body}</p>
-        {tags && <div className="mt-4 flex flex-wrap gap-1.5">{tags.map((x) => <span key={x} className="rounded-full bg-sand px-2.5 py-1 text-xs font-bold text-cocoa">{x}</span>)}</div>}
-        <p className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-chili">{tx('Open', 'เปิด')} <span className="transition-transform group-hover:translate-x-1">→</span></p>
-      </div>
-    </Link>
-  );
 }
 
 // ── How it works ────────────────────────────────────────────────────────────
@@ -376,15 +435,30 @@ function Diagram({ vertical, className, label, labels }: { vertical: boolean; cl
 // ── Walkthrough ─────────────────────────────────────────────────────────────
 function Walkthrough() {
   const tx = useTx();
-  const steps: [LucideIcon, string, string][] = [
-    [ShoppingBag, tx('Order', 'สั่ง'), tx('As Table 3, add Butter Chicken Panang (pick a spice level) and a Thai Tea Masala Chai, then send it to the kitchen.', 'ในโต๊ะ 3 เพิ่มแกงพะแนงไก่บัตเตอร์ (เลือกระดับเผ็ด) และชาไทยมาซาลา แล้วกดส่งเข้าครัว')],
-    [BellRing, tx('Kitchen', 'ครัว'), tx('The ticket appears on the kitchen display within a second, with a chime. Tap Start, then Ready.', 'ตั๋วขึ้นจอครัวภายในหนึ่งวินาทีพร้อมเสียง กด เริ่มทำ แล้ว พร้อม')],
-    [MapPin, tx('Track', 'ติดตาม'), tx('The guest’s tracker moves Received → Preparing → Ready by itself.', 'หน้าลูกค้าเปลี่ยนสถานะ รับแล้ว → กำลังทำ → พร้อม เอง')],
-    [ConciergeBell, tx('Serve', 'เสิร์ฟ'), tx('On the waiter floor, mark it Served. Try “Call waiter” from the phone too.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว และลองกด “เรียกพนักงาน” จากมือถือ')],
-    [RotateCw, tx('Play & win', 'เล่นและรับรางวัล'), tx('Spin the wheel in “While you wait” to win a coupon that comes off the bill.', 'หมุนวงล้อใน “ระหว่างรอ” รับคูปองใช้กับบิล')],
-    [CreditCard, tx('Pay', 'จ่าย'), tx('Split the bill by items, add a tip, then pay one share by mock PromptPay and one by card 4242…', 'แยกบิลตามรายการ ใส่ทิป จ่ายส่วนหนึ่งด้วยพร้อมเพย์จำลอง อีกส่วนด้วยบัตร 4242…')],
-    [TrendingUp, tx('Close the loop', 'ปิดงาน'), tx('Print the receipt, leave a review, and watch the sale land on the owner dashboard.', 'พิมพ์ใบเสร็จ ให้รีวิว แล้วดูยอดขายขึ้นแดชบอร์ดเจ้าของร้าน')],
+  const steps: { icon: LucideIcon; title: string; body: string; to: string; where: string }[] = [
+    { icon: ShoppingBag, title: tx('Order', 'สั่ง'), to: '/t/T3', where: tx('Guest phone', 'มือถือลูกค้า'), body: tx('As Table 3, add Tom Yum Goong (pick a spice level) and a Cha Yen, then send it to the kitchen.', 'ในโต๊ะ 3 เพิ่มต้มยำกุ้ง (เลือกระดับเผ็ด) และชาเย็น แล้วกดส่งเข้าครัว') },
+    { icon: BellRing, title: tx('Kitchen', 'ครัว'), to: '/kitchen', where: tx('Kitchen', 'ครัว'), body: tx('The order appears on the kitchen display within a second, on Table 3’s card. Tap Start, then Ready.', 'ออเดอร์ขึ้นจอครัวภายในหนึ่งวินาทีบนการ์ดโต๊ะ 3 กด เริ่มทำ แล้ว พร้อม') },
+    { icon: MapPin, title: tx('Track', 'ติดตาม'), to: '/t/T3', where: tx('Guest phone', 'มือถือลูกค้า'), body: tx('The guest’s tracker moves Received → Preparing → Ready by itself.', 'หน้าลูกค้าเปลี่ยนสถานะ รับแล้ว → กำลังทำ → พร้อม เอง') },
+    { icon: ConciergeBell, title: tx('Serve', 'เสิร์ฟ'), to: '/staff', where: tx('Waiter floor', 'หน้าร้าน'), body: tx('On the waiter floor, mark it Served. Try “Call a waiter” from the phone too.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว และลองกด “เรียกพนักงาน” จากมือถือ') },
+    { icon: RotateCw, title: tx('Play & win', 'เล่นและรับรางวัล'), to: '/t/T3', where: tx('Guest phone', 'มือถือลูกค้า'), body: tx('Spin the wheel in “While you wait” to win a coupon that comes off the bill.', 'หมุนวงล้อใน “ระหว่างรอ” รับคูปองใช้กับบิล') },
+    { icon: CreditCard, title: tx('Pay', 'จ่าย'), to: '/t/T3', where: tx('Guest phone', 'มือถือลูกค้า'), body: tx('Split the bill by items, add a tip, then pay one share by mock PromptPay and one by card 4242…', 'แยกบิลตามรายการ ใส่ทิป จ่ายส่วนหนึ่งด้วยพร้อมเพย์จำลอง อีกส่วนด้วยบัตร 4242…') },
+    { icon: TrendingUp, title: tx('Close the loop', 'ปิดงาน'), to: '/admin', where: tx('Owner dashboard', 'แดชบอร์ด'), body: tx('Print the receipt, leave a review, and watch the sale land on the owner dashboard.', 'พิมพ์ใบเสร็จ ให้รีวิว แล้วดูยอดขายขึ้นแดชบอร์ดเจ้าของร้าน') },
   ];
+  // Progress is kept on this device, so the tour picks up where you left off
+  const [done, setDone] = useState<number[]>(() => storage.getJSON<number[]>('bs-tour-done', []));
+  const firstOpen = () => { const i = steps.findIndex((_, k) => !done.includes(k)); return i < 0 ? -1 : i; };
+  const [open, setOpen] = useState<number>(firstOpen);
+  const save = (d: number[]) => { setDone(d); storage.set('bs-tour-done', JSON.stringify(d)); };
+  const finish = (i: number) => {
+    const d = done.includes(i) ? done : [...done, i];
+    save(d);
+    const next = steps.findIndex((_, k) => k > i && !d.includes(k));
+    setOpen(next);
+  };
+  const undo = (i: number) => save(done.filter((k) => k !== i));
+  const pct = Math.round((done.length / steps.length) * 100);
+  const unlock = () => { savePin('kitchen', DEMO_PINS.kitchen); savePin('staff', DEMO_PINS.staff); savePin('admin', DEMO_PINS.admin); };
+
   return (
     <section className="paper px-4 py-20 sm:py-24" aria-labelledby="walk">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.3fr]">
@@ -392,23 +466,62 @@ function Walkthrough() {
           <div className="lg:sticky lg:top-10">
             <p className="text-xs font-bold tracking-[0.25em] text-chili uppercase">{tx('Two-minute tour', 'ทัวร์สองนาที')}</p>
             <h2 id="walk" className="mt-2 font-display text-4xl leading-tight font-semibold sm:text-5xl">{tx('Follow one order from start to finish.', 'ตามออเดอร์หนึ่งจานตั้งแต่ต้นจนจบ')}</h2>
-            <p className="mt-3 text-cocoa">{tx('Open the split view to watch the phone and the kitchen together, or use two devices.', 'เปิดมุมมองแบ่งจอเพื่อดูมือถือกับครัวพร้อมกัน หรือใช้สองเครื่อง')}</p>
+            <p className="mt-3 text-cocoa">{tx('Each step opens the right screen in a new tab. Tick it off when you are done and the next one opens.', 'แต่ละขั้นจะเปิดหน้าจอที่ถูกต้องในแท็บใหม่ ทำเสร็จแล้วกดเสร็จ ขั้นต่อไปจะเปิดเอง')}</p>
             <Link to="/demo" className="btn btn-primary mt-6 px-6 py-3.5">⧉ {tx('Open guest + kitchen side by side', 'เปิดลูกค้า + ครัว ข้างกัน')}</Link>
             <ResetDemo />
           </div>
         </Reveal>
-        <ol className="relative space-y-4 before:absolute before:top-4 before:bottom-4 before:left-[1.35rem] before:w-0.5 before:bg-gradient-to-b before:from-saffron before:via-chili before:to-lotus">
-          {steps.map(([StepIcon, h, b], i) => (
-            <Reveal as="li" key={i} delay={i * 60} className="relative flex gap-4">
-              <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-plum to-[#5c3826] text-turmeric shadow-lift ring-4 ring-cream"><StepIcon className="size-5" aria-hidden /></span>
-              <div className="card lift flex-1 p-4">
-                <p className="text-xs font-bold tracking-widest text-muted uppercase tabular">{tx('Step', 'ขั้นที่')} {i + 1}</p>
-                <p className="font-display text-xl font-semibold">{h}</p>
-                <p className="mt-0.5 text-sm text-cocoa">{b}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ol>
+
+        <div>
+          <div className="card mb-5 p-4">
+            <div className="flex items-center gap-3">
+              <p className="text-sm font-bold"><span className="tabular">{done.length}</span> {tx(`of ${steps.length} steps done`, `จาก ${steps.length} ขั้นเสร็จแล้ว`)}</p>
+              {done.length > 0 && <button className="ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-line px-3 text-sm font-bold text-cocoa hover:bg-sand" onClick={() => { save([]); setOpen(0); }}><RotateCcw className="size-3.5" aria-hidden />{tx('Start over', 'เริ่มใหม่')}</button>}
+            </div>
+            <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-sand" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={tx('Tour progress', 'ความคืบหน้า')}>
+              <div className="h-full rounded-full bg-gradient-to-r from-saffron to-chili transition-[width] duration-700" style={{ width: `${pct}%` }} />
+            </div>
+            {done.length === steps.length && <p className="mt-3 flex items-center gap-2 text-sm font-bold text-leaf animate-pop"><PartyPopper className="size-4" aria-hidden />{tx('You followed an order all the way from the phone to the owner’s dashboard.', 'คุณตามออเดอร์ได้ครบตั้งแต่มือถือจนถึงแดชบอร์ดเจ้าของร้าน')}</p>}
+          </div>
+
+          <ol className="relative space-y-3 before:absolute before:top-4 before:bottom-4 before:left-[1.35rem] before:w-0.5 before:bg-gradient-to-b before:from-saffron before:via-chili before:to-lotus">
+            {steps.map((s, i) => {
+              const isOpen = open === i;
+              const isDone = done.includes(i);
+              return (
+                <Reveal as="li" key={i} delay={i * 50} className="relative flex gap-4">
+                  <span className={cx('relative z-10 grid size-11 shrink-0 place-items-center rounded-full shadow-lift ring-4 ring-cream transition duration-300',
+                    isDone ? 'bg-leaf text-white' : isOpen ? 'scale-110 bg-chili text-white' : 'bg-gradient-to-br from-plum to-[#5c3826] text-turmeric')}>
+                    {isDone ? <Check className="size-5" strokeWidth={3} aria-hidden /> : <s.icon className="size-5" aria-hidden />}
+                  </span>
+                  <div className={cx('card flex-1 overflow-hidden transition', isOpen && 'ring-2 ring-chili/30')}>
+                    <button className="flex w-full items-center gap-3 p-4 text-left" aria-expanded={isOpen} aria-controls={`step-${i}`} onClick={() => setOpen(isOpen ? -1 : i)}>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold tracking-widest text-muted uppercase tabular">{tx('Step', 'ขั้นที่')} {i + 1} · {s.where}</span>
+                        <span className={cx('block font-display text-xl font-semibold', isDone && 'text-muted line-through decoration-2')}>{s.title}</span>
+                      </span>
+                      {isDone && <span className="rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-bold text-leaf">{tx('Done', 'เสร็จ')}</span>}
+                      <ChevronDown className={cx('size-5 shrink-0 text-muted transition-transform duration-300', isOpen && 'rotate-180')} aria-hidden />
+                    </button>
+                    <div id={`step-${i}`} className={cx('grid transition-[grid-template-rows] duration-300 ease-out', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+                      <div className="overflow-hidden">
+                        <div className="px-4 pb-4">
+                          <p className="text-cocoa">{s.body}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <a href={s.to} target="_blank" rel="noopener" onClick={unlock} tabIndex={isOpen ? 0 : -1} className="btn btn-primary px-4 py-2.5 text-sm">{tx('Try it', 'ลองเลย')} <ExternalLink className="size-4" aria-hidden /></a>
+                            {isDone
+                              ? <button tabIndex={isOpen ? 0 : -1} className="btn btn-ghost py-2.5 text-sm" onClick={() => undo(i)}>{tx('Not done yet', 'ยังไม่เสร็จ')}</button>
+                              : <button tabIndex={isOpen ? 0 : -1} className="btn btn-ghost py-2.5 text-sm" onClick={() => finish(i)}><Check className="size-4" strokeWidth={3} aria-hidden />{tx('Done, next step', 'เสร็จ ไปขั้นต่อไป')}</button>}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -453,11 +566,85 @@ function ResetDemo() {
 
 function Footer() {
   const tx = useTx();
+  const links: [string, string, string | null][] = [
+    ['/t/T3', tx('Guest phone · Table 3', 'มือถือลูกค้า · โต๊ะ 3'), null],
+    ['/kitchen', tx('Kitchen display', 'จอครัว'), DEMO_PINS.kitchen],
+    ['/staff', tx('Waiter floor', 'หน้าร้าน'), DEMO_PINS.staff],
+    ['/admin', tx('Owner dashboard', 'แดชบอร์ดเจ้าของร้าน'), DEMO_PINS.admin],
+    ['/demo', tx('Split view', 'มุมมองแบ่งจอ'), null],
+  ];
+  const stack = ['React 19', 'Vite', 'Tailwind CSS', 'Cloudflare Pages', 'Workers · Hono', 'D1 SQLite', 'Durable Objects'];
   return (
-    <footer className="bg-plum-deep px-4 py-10 text-center text-cream/60">
-      <Logo size={36} className="mx-auto opacity-90" />
-      <p className="mt-3 font-display text-lg text-cream">Baan Saffron <span className="text-cream/50">· บ้านแซฟฟรอน</span></p>
-      <p className="mx-auto mt-2 max-w-lg text-xs">{tx('Baan Saffron is fictional. No real payments, emails or personal data. Demo data resets nightly at 04:00 Bangkok time.', 'บ้านแซฟฟรอนเป็นร้านสมมติ ไม่มีการชำระเงิน อีเมล หรือข้อมูลส่วนตัวจริง ข้อมูลสาธิตรีเซ็ตทุกคืนเวลา 04:00 น.')}</p>
+    <footer className="bg-plum-deep text-cream/70">
+      {/* Call to action */}
+      <div className="mesh grain relative overflow-hidden border-b border-cream/10 px-4 py-14">
+        <div className="blob -top-24 left-[10%] size-72 bg-chili/50" />
+        <div className="blob -right-10 -bottom-24 size-72 bg-saffron/40" style={{ animationDelay: '-6s' }} />
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 md:flex-row md:items-center">
+          <div className="flex-1">
+            <p className="font-display text-3xl leading-tight font-semibold text-cream sm:text-4xl">{tx('Hungry? Table 3 is free.', 'หิวไหม? โต๊ะ 3 ว่างอยู่')}</p>
+            <p className="mt-2 text-cream/70">{tx('Order from the phone and watch the kitchen light up.', 'สั่งจากมือถือแล้วดูจอครัวสว่างขึ้น')}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/t/T3" className="btn btn-saffron px-6 py-3.5"><Smartphone className="size-5" aria-hidden />{tx('Be Table 3', 'เป็นโต๊ะ 3')}</Link>
+            <Link to="/demo" className="btn border-2 border-cream/25 px-6 py-3.5 text-cream hover:bg-cream/10">⧉ {tx('Split view', 'แบ่งจอ')}</Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.1fr]">
+        <div>
+          <div className="flex items-center gap-3">
+            <Logo size={40} />
+            <p className="font-display text-xl leading-tight text-cream">Baan Saffron<span className="block text-sm text-cream/50">บ้านแซฟฟรอน</span></p>
+          </div>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed">{tx('A Thai kitchen in Bangkok, run on four screens that update each other live.', 'ครัวไทยในกรุงเทพฯ ที่ทำงานบนสี่หน้าจอซึ่งอัปเดตกันแบบสด')}</p>
+          <div className="mt-5 w-fit"><LangToggle dark /></div>
+        </div>
+
+        <nav aria-label={tx('Screens', 'หน้าจอ')}>
+          <p className="text-xs font-bold tracking-[0.2em] text-turmeric uppercase">{tx('Open a screen', 'เปิดหน้าจอ')}</p>
+          <ul className="mt-4 space-y-1">
+            {links.map(([to, label, pin]) => (
+              <li key={to}>
+                <Link to={to} className="group -mx-2 flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm text-cream/80 transition hover:bg-cream/5 hover:text-cream">
+                  <span className="flex-1">{label}</span>
+                  {pin && <span className="rounded bg-cream/10 px-1.5 py-0.5 font-mono text-xs text-cream/70">{pin}</span>}
+                  <ArrowRight className="size-4 -translate-x-1 text-saffron opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <p className="text-xs font-bold tracking-[0.2em] text-turmeric uppercase">{tx('How it is built', 'สร้างด้วย')}</p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {stack.map((x) => <li key={x} className="rounded-full border border-cream/15 px-3 py-1 text-xs font-semibold text-cream/80 transition hover:border-saffron hover:text-cream">{x}</li>)}
+          </ul>
+          <a href="https://github.com/SUDARSUN-24/baan-saffron" target="_blank" rel="noopener" className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-cream/80 hover:text-saffron">
+            <Code2 className="size-4" aria-hidden />{tx('Source code', 'ซอร์สโค้ด')} <ExternalLink className="size-3.5" aria-hidden />
+          </a>
+        </div>
+
+        <div>
+          <p className="text-xs font-bold tracking-[0.2em] text-turmeric uppercase">{tx('About this demo', 'เกี่ยวกับเดโมนี้')}</p>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li className="flex gap-2.5"><Info className="mt-0.5 size-4 shrink-0 text-saffron" aria-hidden />{tx('Baan Saffron is fictional. No real payments, emails or personal data.', 'บ้านแซฟฟรอนเป็นร้านสมมติ ไม่มีการชำระเงิน อีเมล หรือข้อมูลส่วนตัวจริง')}</li>
+            <li className="flex gap-2.5"><Clock className="mt-0.5 size-4 shrink-0 text-saffron" aria-hidden />{tx('Demo data resets every night at 04:00 Bangkok time.', 'ข้อมูลสาธิตรีเซ็ตทุกคืนเวลา 04:00 น.')}</li>
+            <li className="flex gap-2.5"><CreditCard className="mt-0.5 size-4 shrink-0 text-saffron" aria-hidden /><span>{tx('Test card', 'บัตรทดสอบ')} <span className="font-mono text-cream">{TEST_CARD.replace(/(\d{4})(?=\d)/g, '$1 ')}</span></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-cream/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-5 text-xs text-cream/50">
+          <p>© 2026 Baan Saffron · {tx('a portfolio demo', 'เดโมผลงาน')}</p>
+          <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-full border border-cream/15 px-4 text-sm font-bold text-cream/80 transition hover:border-saffron hover:text-cream">
+            <ArrowUp className="size-4" aria-hidden />{tx('Back to top', 'กลับขึ้นด้านบน')}
+          </button>
+        </div>
+      </div>
     </footer>
   );
 }

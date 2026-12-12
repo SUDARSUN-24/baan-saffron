@@ -1,9 +1,9 @@
 import type { Category, MenuItem, OptionGroup } from '../../shared/types';
 
 export const CATEGORIES: Category[] = [
-  { id: 'starters', name: { en: 'Starters', th: 'ของว่าง' }, emoji: '🥟', sort: 1 },
+  { id: 'starters', name: { en: 'Starters & salads', th: 'ของว่างและยำ' }, emoji: '🥗', sort: 1 },
   { id: 'mains', name: { en: 'Mains', th: 'จานหลัก' }, emoji: '🍜', sort: 2 },
-  { id: 'curries', name: { en: 'Curries', th: 'แกง' }, emoji: '🍛', sort: 3 },
+  { id: 'curries', name: { en: 'Curries & soups', th: 'แกงและต้ม' }, emoji: '🍲', sort: 3 },
   { id: 'drinks', name: { en: 'Drinks', th: 'เครื่องดื่ม' }, emoji: '🧋', sort: 4 },
   { id: 'desserts', name: { en: 'Desserts', th: 'ของหวาน' }, emoji: '🍨', sort: 5 },
 ];
@@ -18,10 +18,10 @@ export const TABLES = [
 const SPICE: OptionGroup = {
   id: 'spice', name: { en: 'Spice level', th: 'ระดับความเผ็ด' }, type: 'single', required: true,
   choices: [
-    { id: 'mild', name: { en: 'Mild', th: 'ไม่เผ็ด' }, price: 0 },
-    { id: 'medium', name: { en: 'Medium', th: 'เผ็ดกลาง' }, price: 0 },
-    { id: 'thai', name: { en: 'Thai hot', th: 'เผ็ดแบบไทย' }, price: 0 },
-    { id: 'fire', name: { en: 'Bangkok fire 🔥', th: 'เผ็ดสะใจ 🔥' }, price: 0 },
+    { id: 'mild', name: { en: 'Mild (mai phet)', th: 'ไม่เผ็ด' }, price: 0 },
+    { id: 'medium', name: { en: 'Medium (phet nit noi)', th: 'เผ็ดน้อย' }, price: 0 },
+    { id: 'thai', name: { en: 'Thai hot (phet)', th: 'เผ็ด' }, price: 0 },
+    { id: 'fire', name: { en: 'Very hot (phet mak)', th: 'เผ็ดมาก' }, price: 0 },
   ],
 };
 const CURRY_SIZE: OptionGroup = {
@@ -29,30 +29,30 @@ const CURRY_SIZE: OptionGroup = {
   choices: [{ id: 'regular', name: { en: 'Regular', th: 'ปกติ' }, price: 0 }, { id: 'large', name: { en: 'Large (to share)', th: 'ใหญ่ (ทานด้วยกัน)' }, price: 60 }],
 };
 const CURRY_ADD: OptionGroup = {
-  id: 'add', name: { en: 'Add-ons', th: 'เพิ่ม' }, type: 'multi', required: false,
+  id: 'add', name: { en: 'On the side', th: 'ทานคู่กับ' }, type: 'multi', required: false,
   choices: [
-    { id: 'naan', name: { en: 'Garlic naan', th: 'นานกระเทียม' }, price: 49 },
-    { id: 'rice', name: { en: 'Jasmine rice', th: 'ข้าวหอมมะลิ' }, price: 29 },
-    { id: 'roti', name: { en: 'Flaky roti', th: 'โรตี' }, price: 39 },
+    { id: 'rice', name: { en: 'Jasmine rice', th: 'ข้าวหอมมะลิ' }, price: 20 },
+    { id: 'kanomjeen', name: { en: 'Fresh rice noodles', th: 'ขนมจีน' }, price: 25 },
+    { id: 'roti', name: { en: 'Roti', th: 'โรตี' }, price: 35 },
   ],
 };
 const MAIN_ADD: OptionGroup = {
   id: 'add', name: { en: 'Add-ons', th: 'เพิ่ม' }, type: 'multi', required: false,
   choices: [
-    { id: 'egg', name: { en: 'Crispy fried egg', th: 'ไข่ดาวกรอบ' }, price: 20 },
-    { id: 'chicken', name: { en: 'Extra chicken', th: 'เพิ่มไก่' }, price: 49 },
-    { id: 'cashew', name: { en: 'Roasted cashews', th: 'เม็ดมะม่วงคั่ว' }, price: 25 },
+    { id: 'kaidao', name: { en: 'Crispy fried egg (kai dao)', th: 'ไข่ดาว' }, price: 15 },
+    { id: 'prawns', name: { en: 'Add prawns', th: 'เพิ่มกุ้ง' }, price: 60 },
+    { id: 'extra', name: { en: 'Extra meat', th: 'เพิ่มเนื้อสัตว์' }, price: 40 },
   ],
 };
 const DRINK_SIZE: OptionGroup = {
   id: 'size', name: { en: 'Size', th: 'ขนาด' }, type: 'single', required: true,
-  choices: [{ id: 'regular', name: { en: 'Regular', th: 'ปกติ' }, price: 0 }, { id: 'large', name: { en: 'Large', th: 'ใหญ่' }, price: 30 }],
+  choices: [{ id: 'regular', name: { en: 'Regular', th: 'ปกติ' }, price: 0 }, { id: 'large', name: { en: 'Large', th: 'ใหญ่' }, price: 20 }],
 };
 const TEA_ADD: OptionGroup = {
   id: 'add', name: { en: 'Extras', th: 'เพิ่มเติม' }, type: 'multi', required: false,
   choices: [
-    { id: 'boba', name: { en: 'Brown-sugar boba', th: 'ไข่มุกน้ำตาลทรายแดง' }, price: 25 },
-    { id: 'oat', name: { en: 'Oat milk', th: 'นมโอ๊ต' }, price: 20 },
+    { id: 'boba', name: { en: 'Brown-sugar boba', th: 'ไข่มุกบราวน์ชูการ์' }, price: 15 },
+    { id: 'foam', name: { en: 'Cheese foam', th: 'ชีสโฟม' }, price: 25 },
     { id: 'less', name: { en: 'Less sweet', th: 'หวานน้อย' }, price: 0 },
   ],
 };
@@ -65,40 +65,42 @@ type Def = Omit<MenuItem, 'available' | 'hidden' | 'sort' | 'comboItems' | 'kind
   Partial<Pick<MenuItem, 'options' | 'popular' | 'comboItems' | 'kind'>>;
 
 const DEFS: Def[] = [
-  // Starters
-  { id: 'larb-samosa', categoryId: 'starters', name: { en: 'Larb Samosa', th: 'ซาโมซ่าลาบไก่' }, desc: { en: 'Crisp pastry stuffed with spicy chicken larb, toasted rice and mint, with tamarind chutney.', th: 'แป้งกรอบสอดไส้ลาบไก่รสจัด ข้าวคั่ว ใบสะระแหน่ เสิร์ฟกับชัทนีย์มะขาม' }, price: 139, veg: false, spicy: 2, prepMin: 8, emoji: '🥟', color: '#F2C46D', popular: true },
-  { id: 'tomyum-panipuri', categoryId: 'starters', name: { en: 'Tom Yum Pani Puri', th: 'ปานีปูรีต้มยำ' }, desc: { en: 'Six hollow puris with chickpeas, filled at the table with chilled tom yum broth.', th: 'ปูรีกรอบ 6 ลูก ไส้ถั่วลูกไก่ ราดน้ำต้มยำเย็นที่โต๊ะ' }, price: 149, veg: true, spicy: 2, prepMin: 6, emoji: '🫓', color: '#F0A86A' },
-  { id: 'satay-tikka', categoryId: 'starters', name: { en: 'Chicken Tikka Satay', th: 'สะเต๊ะไก่ทิกก้า' }, desc: { en: 'Tandoor-marinated chicken skewers with peanut–mint chutney and cucumber ajad.', th: 'ไก่หมักเครื่องทันดูรีเสียบไม้ย่าง เสิร์ฟกับน้ำจิ้มถั่วมินต์และอาจาด' }, price: 169, veg: false, spicy: 1, prepMin: 12, emoji: '🍢', color: '#E58F5B', options: [SPICE] },
-  { id: 'paneer-miang', categoryId: 'starters', name: { en: 'Paneer Miang Kham', th: 'เมี่ยงคำปานีร์' }, desc: { en: 'Betel-leaf wraps with crispy paneer, lime, ginger, shallot and coconut–jaggery sauce.', th: 'ใบชะพลูห่อปานีร์ทอดกรอบ มะนาว ขิง หอมแดง ราดน้ำเมี่ยงมะพร้าว' }, price: 139, veg: true, spicy: 1, prepMin: 7, emoji: '🥬', color: '#A9C27A' },
-  { id: 'masala-tod-mun', categoryId: 'starters', name: { en: 'Masala Fish Cakes', th: 'ทอดมันปลามาซาลา' }, desc: { en: 'Red-curry fish cakes with garam masala and a cool cucumber raita.', th: 'ทอดมันปลาพริกแกงแดงผสมการัมมาซาลา เสิร์ฟกับไรต้าแตงกวา' }, price: 159, veg: false, spicy: 1, prepMin: 10, emoji: '🐟', color: '#E8B48A' },
+  // Starters & salads
+  { id: 'som-tam', categoryId: 'starters', name: { en: 'Som Tam Thai', th: 'ส้มตำไทย' }, desc: { en: 'Green papaya pounded with lime, palm sugar, cherry tomatoes, long beans, peanuts and dried shrimp.', th: 'มะละกอดิบตำกับมะนาว น้ำตาลปี๊บ มะเขือเทศ ถั่วฝักยาว ถั่วลิสง และกุ้งแห้ง' }, price: 89, veg: false, spicy: 2, prepMin: 6, emoji: '🥗', color: '#A9C27A', popular: true, options: [SPICE] },
+  { id: 'moo-satay', categoryId: 'starters', name: { en: 'Moo Satay', th: 'หมูสะเต๊ะ' }, desc: { en: 'Turmeric-marinated pork skewers off the charcoal, with peanut sauce and cucumber ajad.', th: 'หมูหมักขมิ้นเสียบไม้ย่างเตาถ่าน เสิร์ฟกับน้ำจิ้มถั่วและอาจาด' }, price: 129, veg: false, spicy: 0, prepMin: 12, emoji: '🍢', color: '#E58F5B' },
+  { id: 'tod-mun-pla', categoryId: 'starters', name: { en: 'Tod Mun Pla', th: 'ทอดมันปลากราย' }, desc: { en: 'Red-curry fish cakes with kaffir lime and long beans, with sweet cucumber relish.', th: 'ทอดมันปลากรายพริกแกงแดง ใบมะกรูด ถั่วฝักยาว เสิร์ฟกับน้ำจิ้มอาจาด' }, price: 139, veg: false, spicy: 1, prepMin: 10, emoji: '🐟', color: '#E8B48A' },
+  { id: 'miang-kham', categoryId: 'starters', name: { en: 'Miang Kham', th: 'เมี่ยงคำ' }, desc: { en: 'Betel-leaf wraps you fold yourself: lime, ginger, shallot, chilli, toasted coconut, peanuts and sweet palm-sugar sauce.', th: 'ใบชะพลูห่อเอง มะนาว ขิง หอมแดง พริก มะพร้าวคั่ว ถั่วลิสง ราดน้ำเมี่ยง' }, price: 119, veg: true, spicy: 1, prepMin: 7, emoji: '🌿', color: '#8FB46A' },
+  { id: 'por-pia-tod', categoryId: 'starters', name: { en: 'Por Pia Tod', th: 'ปอเปี๊ยะทอด' }, desc: { en: 'Crispy spring rolls with glass noodles, cabbage and mushroom, with sweet chilli sauce.', th: 'ปอเปี๊ยะทอดกรอบไส้วุ้นเส้น กะหล่ำ และเห็ด เสิร์ฟกับน้ำจิ้มไก่' }, price: 99, veg: true, spicy: 0, prepMin: 8, emoji: '🥟', color: '#F2C46D', popular: true },
   // Mains
-  { id: 'pad-thai-makhani', categoryId: 'mains', name: { en: 'Pad Thai Makhani', th: 'ผัดไทยมาคานี' }, desc: { en: 'Rice noodles wok-tossed in buttery tomato makhani sauce with prawns, peanuts and bean sprouts.', th: 'เส้นจันท์ผัดซอสมาคานีมะเขือเทศเนยกับกุ้ง ถั่วลิสง และถั่วงอก' }, price: 229, veg: false, spicy: 1, prepMin: 12, emoji: '🍜', color: '#F0B35A', popular: true, options: [SPICE, MAIN_ADD] },
-  { id: 'kaprao-biryani', categoryId: 'mains', name: { en: 'Kaprao Chicken Biryani', th: 'ข้าวบิรยานีไก่กะเพรา' }, desc: { en: 'Saffron basmati layered with holy-basil chicken, topped with a crispy fried egg.', th: 'ข้าวบาสมาติหญ้าฝรั่นอบกับไก่ผัดกะเพรา ท็อปไข่ดาวกรอบ' }, price: 249, veg: false, spicy: 2, prepMin: 15, emoji: '🍛', color: '#E9A23B', popular: true, options: [SPICE, MAIN_ADD] },
-  { id: 'tandoori-gai-yang', categoryId: 'mains', name: { en: 'Tandoori Gai Yang', th: 'ไก่ย่างทันดูรี' }, desc: { en: 'Half chicken marinated Isaan-style in yogurt and spices, charcoal-grilled, with jaew and sticky rice.', th: 'ไก่ครึ่งตัวหมักโยเกิร์ตและเครื่องเทศสไตล์อีสาน ย่างเตาถ่าน เสิร์ฟน้ำจิ้มแจ่วและข้าวเหนียว' }, price: 279, veg: false, spicy: 1, prepMin: 20, emoji: '🍗', color: '#D9763F', options: [SPICE] },
-  { id: 'tamarind-prawn-rice', categoryId: 'mains', name: { en: 'Tamarind Prawn Fried Rice', th: 'ข้าวผัดกุ้งมะขาม' }, desc: { en: 'Jasmine rice with prawns, curry leaves, mustard seed and a sweet tamarind glaze.', th: 'ข้าวหอมมะลิผัดกุ้ง ใบกะหรี่ เมล็ดมัสตาร์ด และซอสมะขามหวาน' }, price: 239, veg: false, spicy: 1, prepMin: 12, emoji: '🍤', color: '#EFA27A', options: [SPICE, MAIN_ADD] },
-  { id: 'chole-see-ew', categoryId: 'mains', name: { en: 'Chole Pad See Ew', th: 'ผัดซีอิ๊วโชเล' }, desc: { en: 'Wide rice noodles, Chinese kale and spiced chickpea chole in sweet soy.', th: 'เส้นใหญ่ผัดคะน้ากับถั่วลูกไก่โชเลในซีอิ๊วหวาน' }, price: 199, veg: true, spicy: 1, prepMin: 10, emoji: '🥢', color: '#C9A56B', options: [SPICE] },
-  // Curries
-  { id: 'massaman-lamb', categoryId: 'curries', name: { en: 'Massaman Lamb Shank', th: 'แกงมัสมั่นขาแกะ' }, desc: { en: 'Slow-braised lamb shank in massaman curry with potato, cashews and star anise.', th: 'ขาแกะตุ๋นนุ่มในแกงมัสมั่น มันฝรั่ง เม็ดมะม่วงหิมพานต์ และโป๊ยกั๊ก' }, price: 389, veg: false, spicy: 1, prepMin: 15, emoji: '🍖', color: '#C8652F', popular: true, options: [SPICE, CURRY_SIZE, CURRY_ADD] },
-  { id: 'green-curry-paneer', categoryId: 'curries', name: { en: 'Green Curry Paneer', th: 'แกงเขียวหวานปานีร์' }, desc: { en: 'House green curry paste, Thai eggplant, sweet basil and soft paneer.', th: 'แกงเขียวหวานพริกแกงสูตรร้าน มะเขือเปราะ โหระพา และปานีร์นุ่ม' }, price: 239, veg: true, spicy: 2, prepMin: 12, emoji: '🥘', color: '#8FAE5D', options: [SPICE, CURRY_SIZE, CURRY_ADD] },
-  { id: 'butter-chicken-panang', categoryId: 'curries', name: { en: 'Butter Chicken Panang', th: 'แกงพะแนงไก่บัตเตอร์' }, desc: { en: 'Panang meets butter chicken: tandoori thigh, kaffir lime and cream.', th: 'พะแนงผสมบัตเตอร์ชิกเก้น ไก่ทันดูรี ใบมะกรูด และครีม' }, price: 269, veg: false, spicy: 1, prepMin: 12, emoji: '🍲', color: '#E07B3C', popular: true, options: [SPICE, CURRY_SIZE, CURRY_ADD] },
-  { id: 'jungle-dal', categoryId: 'curries', name: { en: 'Jungle Dal', th: 'แกงป่าถั่วเลนทิล' }, desc: { en: 'Fiery gaeng pa–style yellow lentils with krachai, green peppercorn and young jackfruit.', th: 'ถั่วเลนทิลเหลืองปรุงแบบแกงป่า กระชาย พริกไทยอ่อน และขนุนอ่อน' }, price: 189, veg: true, spicy: 3, prepMin: 10, emoji: '🫕', color: '#E3B23C', options: [SPICE, CURRY_SIZE, CURRY_ADD] },
-  { id: 'saffron-seafood-red', categoryId: 'curries', name: { en: 'Saffron Seafood Red Curry', th: 'แกงแดงซีฟู้ดหญ้าฝรั่น' }, desc: { en: 'Prawns, squid and sea bass in red curry with saffron, coconut and pineapple.', th: 'กุ้ง ปลาหมึก และปลากะพงในแกงแดงหญ้าฝรั่น กะทิ และสับปะรด' }, price: 349, veg: false, spicy: 2, prepMin: 15, emoji: '🦐', color: '#D4553A', options: [SPICE, CURRY_SIZE, CURRY_ADD] },
+  { id: 'pad-thai', categoryId: 'mains', name: { en: 'Pad Thai Goong', th: 'ผัดไทยกุ้งสด' }, desc: { en: 'Rice noodles wok-fried with tamarind, prawns, tofu, egg, bean sprouts and crushed peanuts.', th: 'เส้นจันท์ผัดซอสมะขาม กุ้งสด เต้าหู้ ไข่ ถั่วงอก โรยถั่วลิสง' }, price: 189, veg: false, spicy: 1, prepMin: 12, emoji: '🍜', color: '#F0B35A', popular: true, options: [SPICE, MAIN_ADD] },
+  { id: 'pad-kaprao', categoryId: 'mains', name: { en: 'Pad Kaprao Moo Sab', th: 'ผัดกะเพราหมูสับ' }, desc: { en: 'Minced pork stir-fried with holy basil, garlic and bird’s-eye chilli, over jasmine rice.', th: 'หมูสับผัดใบกะเพรา กระเทียม พริกขี้หนู ราดข้าวหอมมะลิ' }, price: 129, veg: false, spicy: 2, prepMin: 8, emoji: '🍛', color: '#E9A23B', popular: true, options: [SPICE, MAIN_ADD] },
+  { id: 'gai-yang', categoryId: 'mains', name: { en: 'Gai Yang & Sticky Rice', th: 'ไก่ย่างข้าวเหนียว' }, desc: { en: 'Isaan-style lemongrass chicken off the charcoal, with jaew dipping sauce and sticky rice.', th: 'ไก่ย่างตะไคร้สไตล์อีสาน เสิร์ฟกับน้ำจิ้มแจ่วและข้าวเหนียว' }, price: 199, veg: false, spicy: 1, prepMin: 18, emoji: '🍗', color: '#D9763F', options: [SPICE] },
+  { id: 'khao-pad-pu', categoryId: 'mains', name: { en: 'Khao Pad Pu', th: 'ข้าวผัดปู' }, desc: { en: 'Jasmine fried rice with blue-crab meat, egg and spring onion, with lime and prik nam pla.', th: 'ข้าวผัดเนื้อปู ไข่ ต้นหอม เสิร์ฟกับมะนาวและพริกน้ำปลา' }, price: 219, veg: false, spicy: 0, prepMin: 10, emoji: '🦀', color: '#EFA27A', options: [MAIN_ADD] },
+  { id: 'pad-see-ew', categoryId: 'mains', name: { en: 'Pad See Ew Tofu', th: 'ผัดซีอิ๊วเต้าหู้' }, desc: { en: 'Wide rice noodles charred in the wok with Chinese kale, tofu and sweet soy.', th: 'เส้นใหญ่ผัดซีอิ๊วกับคะน้าและเต้าหู้ หอมกลิ่นกระทะ' }, price: 149, veg: true, spicy: 0, prepMin: 10, emoji: '🥢', color: '#C9A56B', options: [SPICE] },
+  // Curries & soups
+  { id: 'tom-yum-goong', categoryId: 'curries', name: { en: 'Tom Yum Goong', th: 'ต้มยำกุ้งน้ำข้น' }, desc: { en: 'Hot and sour prawn soup with lemongrass, galangal, kaffir lime, mushrooms and a splash of evaporated milk.', th: 'ต้มยำกุ้งน้ำข้น ตะไคร้ ข่า ใบมะกรูด เห็ด' }, price: 239, veg: false, spicy: 2, prepMin: 12, emoji: '🦐', color: '#D4553A', popular: true, options: [SPICE, CURRY_SIZE, CURRY_ADD] },
+  { id: 'green-curry', categoryId: 'curries', name: { en: 'Gaeng Keow Wan Gai', th: 'แกงเขียวหวานไก่' }, desc: { en: 'Green curry with chicken, Thai eggplant, sweet basil and fresh coconut milk.', th: 'แกงเขียวหวานไก่ มะเขือเปราะ โหระพา กะทิสด' }, price: 199, veg: false, spicy: 2, prepMin: 12, emoji: '🥘', color: '#8FAE5D', popular: true, options: [SPICE, CURRY_SIZE, CURRY_ADD] },
+  { id: 'massaman', categoryId: 'curries', name: { en: 'Massaman Beef', th: 'แกงมัสมั่นเนื้อ' }, desc: { en: 'Slow-cooked beef in a mild, nutty massaman curry with potato, shallots and roasted peanuts.', th: 'เนื้อตุ๋นในแกงมัสมั่น มันฝรั่ง หอมแดง และถั่วลิสงคั่ว' }, price: 259, veg: false, spicy: 1, prepMin: 15, emoji: '🍖', color: '#C8652F', popular: true, options: [SPICE, CURRY_SIZE, CURRY_ADD] },
+  { id: 'panang-moo', categoryId: 'curries', name: { en: 'Panang Moo', th: 'พะแนงหมู' }, desc: { en: 'Thick, rich panang curry with tender pork, kaffir lime leaves and a drizzle of coconut cream.', th: 'พะแนงหมูน้ำขลุกขลิก ใบมะกรูด ราดหัวกะทิ' }, price: 189, veg: false, spicy: 1, prepMin: 12, emoji: '🍲', color: '#E07B3C', options: [SPICE, CURRY_SIZE, CURRY_ADD] },
+  { id: 'khao-soi', categoryId: 'curries', name: { en: 'Khao Soi Gai', th: 'ข้าวซอยไก่' }, desc: { en: 'Chiang Mai curry noodle soup with a chicken leg, crispy egg noodles, pickled mustard greens and shallots.', th: 'ข้าวซอยไก่สูตรเชียงใหม่ หมี่กรอบ ผักกาดดอง หอมแดง' }, price: 179, veg: false, spicy: 1, prepMin: 12, emoji: '🍜', color: '#E3B23C', options: [SPICE, CURRY_SIZE] },
+  { id: 'tom-kha-hed', categoryId: 'curries', name: { en: 'Tom Kha Hed', th: 'ต้มข่าเห็ด' }, desc: { en: 'Creamy coconut and galangal soup with mixed mushrooms, lemongrass and lime.', th: 'ต้มข่าเห็ดรวม กะทิ ข่า ตะไคร้ มะนาว' }, price: 169, veg: true, spicy: 1, prepMin: 10, emoji: '🥥', color: '#D9C08A', options: [SPICE, CURRY_SIZE, CURRY_ADD] },
   // Drinks
-  { id: 'thai-tea-chai', categoryId: 'drinks', name: { en: 'Thai Tea Masala Chai', th: 'ชาไทยมาซาลา' }, desc: { en: 'Iced Thai tea brewed with cardamom, ginger and clove.', th: 'ชาไทยเย็นต้มกับกระวาน ขิง และกานพลู' }, price: 89, veg: true, spicy: 0, prepMin: 3, emoji: '🧋', color: '#E89A5A', popular: true, options: [DRINK_SIZE, TEA_ADD] },
-  { id: 'mango-lassi', categoryId: 'drinks', name: { en: 'Mango Lassi', th: 'ลัสซีมะม่วง' }, desc: { en: 'Nam dok mai mango blended with yogurt and a pinch of cardamom.', th: 'มะม่วงน้ำดอกไม้ปั่นกับโยเกิร์ต โรยกระวาน' }, price: 99, veg: true, spicy: 0, prepMin: 3, emoji: '🥭', color: '#F4BC4B', options: [DRINK_SIZE] },
-  { id: 'lemongrass-soda', categoryId: 'drinks', name: { en: 'Lemongrass Lime Soda', th: 'โซดาตะไคร้มะนาว' }, desc: { en: 'Sparkling lemongrass, lime and a little palm sugar.', th: 'โซดาตะไคร้ มะนาว และน้ำตาลโตนดเล็กน้อย' }, price: 79, veg: true, spicy: 0, prepMin: 2, emoji: '🍋', color: '#D6D36A', options: [DRINK_SIZE] },
-  { id: 'butterfly-rose', categoryId: 'drinks', name: { en: 'Butterfly Pea Rose Cooler', th: 'อัญชันกุหลาบโซดา' }, desc: { en: 'Blue butterfly-pea tea that turns pink when you add the rose-lime syrup.', th: 'ชาอัญชันสีฟ้าที่เปลี่ยนเป็นสีชมพูเมื่อเติมไซรัปกุหลาบมะนาว' }, price: 89, veg: true, spicy: 0, prepMin: 3, emoji: '🌸', color: '#9C8FD1', options: [DRINK_SIZE] },
-  { id: 'saffron-coffee', categoryId: 'drinks', name: { en: 'Saffron Cardamom Coffee', th: 'กาแฟกระวานหญ้าฝรั่น' }, desc: { en: 'Thai robusta with saffron milk and cardamom.', th: 'กาแฟโรบัสต้าไทย นมหญ้าฝรั่น และกระวาน' }, price: 109, veg: true, spicy: 0, prepMin: 4, emoji: '☕', color: '#B07A4F', options: [TEMP, TEA_ADD] },
+  { id: 'cha-yen', categoryId: 'drinks', name: { en: 'Cha Yen (Thai Iced Tea)', th: 'ชาเย็น' }, desc: { en: 'Strong orange Thai tea with condensed milk over crushed ice.', th: 'ชาไทยเข้มข้นใส่นมข้นหวาน ราดน้ำแข็งใส' }, price: 69, veg: true, spicy: 0, prepMin: 3, emoji: '🧋', color: '#E89A5A', popular: true, options: [DRINK_SIZE, TEA_ADD] },
+  { id: 'cha-manao', categoryId: 'drinks', name: { en: 'Cha Manao (Lime Tea)', th: 'ชามะนาว' }, desc: { en: 'Iced Thai tea with fresh lime juice: sweet, sour and very refreshing.', th: 'ชาดำเย็นบีบมะนาวสด หวานอมเปรี้ยว สดชื่น' }, price: 65, veg: true, spicy: 0, prepMin: 3, emoji: '🍹', color: '#D98A3C', options: [DRINK_SIZE] },
+  { id: 'nam-takrai', categoryId: 'drinks', name: { en: 'Lemongrass Pandan Cooler', th: 'น้ำตะไคร้ใบเตย' }, desc: { en: 'Fresh lemongrass and pandan, lightly sweet, served over ice.', th: 'น้ำตะไคร้ใบเตยหวานน้อย เสิร์ฟเย็น' }, price: 59, veg: true, spicy: 0, prepMin: 2, emoji: '🍋', color: '#C8CF6A', options: [DRINK_SIZE] },
+  { id: 'anchan-soda', categoryId: 'drinks', name: { en: 'Butterfly Pea Lime Soda', th: 'อัญชันมะนาวโซดา' }, desc: { en: 'Blue butterfly-pea flower tea that turns purple when you stir in the lime.', th: 'น้ำอัญชันสีฟ้าที่เปลี่ยนเป็นสีม่วงเมื่อคนมะนาว' }, price: 79, veg: true, spicy: 0, prepMin: 3, emoji: '🌸', color: '#9C8FD1', options: [DRINK_SIZE] },
+  { id: 'oliang', categoryId: 'drinks', name: { en: 'Oliang (Thai Black Coffee)', th: 'โอเลี้ยง' }, desc: { en: 'Old-school Thai coffee brewed in a cloth filter, sweet and dark.', th: 'กาแฟโบราณชงถุงผ้า หวานเข้ม' }, price: 65, veg: true, spicy: 0, prepMin: 3, emoji: '☕', color: '#8A5A3B', options: [TEMP] },
+  { id: 'maprao', categoryId: 'drinks', name: { en: 'Young Coconut', th: 'มะพร้าวน้ำหอม' }, desc: { en: 'A whole chilled nam hom coconut, opened at the table.', th: 'มะพร้าวน้ำหอมเย็นทั้งลูก เปิดที่โต๊ะ' }, price: 89, veg: true, spicy: 0, prepMin: 2, emoji: '🥥', color: '#CFC39A' },
   // Desserts
-  { id: 'mango-sticky-kulfi', categoryId: 'desserts', name: { en: 'Mango Sticky Rice Kulfi', th: 'กุลฟีข้าวเหนียวมะม่วง' }, desc: { en: 'Coconut sticky rice, ripe mango and pistachio kulfi.', th: 'ข้าวเหนียวมูน มะม่วงสุก และไอศกรีมกุลฟีพิสตาชิโอ' }, price: 149, veg: true, spicy: 0, prepMin: 5, emoji: '🍨', color: '#F3C55C', popular: true },
-  { id: 'gulab-bua-loy', categoryId: 'desserts', name: { en: 'Gulab Jamun Bua Loy', th: 'บัวลอยกุหลาบจามุน' }, desc: { en: 'Warm gulab jamun in pandan coconut milk with toasted sesame.', th: 'กุหลาบจามุนอุ่นในกะทิใบเตย โรยงาคั่ว' }, price: 119, veg: true, spicy: 0, prepMin: 6, emoji: '🍡', color: '#E9A0A0' },
-  { id: 'pandan-kheer', categoryId: 'desserts', name: { en: 'Pandan Coconut Kheer', th: 'ขีร์มะพร้าวใบเตย' }, desc: { en: 'Rice pudding with pandan, toasted coconut and palm sugar.', th: 'พุดดิ้งข้าวใบเตย มะพร้าวคั่ว และน้ำตาลมะพร้าว' }, price: 109, veg: true, spicy: 0, prepMin: 4, emoji: '🍮', color: '#A8C686' },
-  { id: 'roti-sai-mai', categoryId: 'desserts', name: { en: 'Cardamom Roti Sai Mai', th: 'โรตีสายไหมกระวาน' }, desc: { en: 'Ayutthaya cotton-candy floss rolled in warm cardamom roti.', th: 'สายไหมอยุธยาม้วนในโรตีอุ่นกลิ่นกระวาน' }, price: 99, veg: true, spicy: 0, prepMin: 5, emoji: '🍬', color: '#EDB3C8' },
-  { id: 'thai-tea-rasmalai', categoryId: 'desserts', name: { en: 'Thai Tea Rasmalai', th: 'รสมาลัยชาไทย' }, desc: { en: 'Soft cheese dumplings soaked in chilled Thai-tea milk.', th: 'ชีสบอลนุ่มแช่นมชาไทยเย็น' }, price: 129, veg: true, spicy: 0, prepMin: 4, emoji: '🍥', color: '#E3A46F' },
+  { id: 'mango-sticky-rice', categoryId: 'desserts', name: { en: 'Mango Sticky Rice', th: 'ข้าวเหนียวมะม่วง' }, desc: { en: 'Nam dok mai mango with sweet coconut sticky rice and crispy mung beans.', th: 'มะม่วงน้ำดอกไม้กับข้าวเหนียวมูน โรยถั่วทอง' }, price: 129, veg: true, spicy: 0, prepMin: 5, emoji: '🥭', color: '#F3C55C', popular: true },
+  { id: 'bua-loy', categoryId: 'desserts', name: { en: 'Bua Loy', th: 'บัวลอย' }, desc: { en: 'Little rice-flour dumplings in warm, salty-sweet coconut milk with pandan.', th: 'บัวลอยในน้ำกะทิอุ่น หอมใบเตย' }, price: 79, veg: true, spicy: 0, prepMin: 6, emoji: '🍡', color: '#E9A0A0' },
+  { id: 'tub-tim-krob', categoryId: 'desserts', name: { en: 'Tub Tim Krob', th: 'ทับทิมกรอบ' }, desc: { en: 'Crunchy “red ruby” water chestnuts in coconut milk over crushed ice.', th: 'ทับทิมกรอบในน้ำกะทิ ราดน้ำแข็งใส' }, price: 79, veg: true, spicy: 0, prepMin: 4, emoji: '🍧', color: '#E37B8E' },
+  { id: 'roti-sai-mai', categoryId: 'desserts', name: { en: 'Roti Sai Mai', th: 'โรตีสายไหม' }, desc: { en: 'Ayutthaya cotton-candy floss rolled up in soft, thin pandan roti.', th: 'สายไหมอยุธยาม้วนในแป้งโรตีใบเตย' }, price: 89, veg: true, spicy: 0, prepMin: 5, emoji: '🍬', color: '#EDB3C8' },
+  { id: 'khanom-krok', categoryId: 'desserts', name: { en: 'Khanom Krok', th: 'ขนมครก' }, desc: { en: 'Crispy-edged coconut rice cups with a soft, creamy middle, topped with spring onion or corn.', th: 'ขนมครกขอบกรอบ ไส้นุ่ม หน้าต้นหอมหรือข้าวโพด' }, price: 79, veg: true, spicy: 0, prepMin: 8, emoji: '🥞', color: '#EBC07A' },
   // Combos
-  { id: 'combo-solo-lunch', kind: 'combo', categoryId: null, name: { en: 'Solo Lunch Set', th: 'ชุดอิ่มคนเดียว' }, desc: { en: 'Kaprao Chicken Biryani + Mango Lassi + Gulab Jamun Bua Loy.', th: 'ข้าวบิรยานีไก่กะเพรา + ลัสซีมะม่วง + บัวลอยกุหลาบจามุน' }, price: 399, compareAt: 467, veg: false, spicy: 2, prepMin: 15, emoji: '🍱', color: '#E9A23B', comboItems: ['kaprao-biryani', 'mango-lassi', 'gulab-bua-loy'], options: [SPICE] },
-  { id: 'combo-curry-night', kind: 'combo', categoryId: null, name: { en: 'Curry Night for Two', th: 'ชุดแกงสำหรับสองท่าน' }, desc: { en: 'Butter Chicken Panang + Green Curry Paneer + Larb Samosa + 2 Thai Tea Masala Chai.', th: 'พะแนงไก่บัตเตอร์ + แกงเขียวหวานปานีร์ + ซาโมซ่าลาบไก่ + ชาไทยมาซาลา 2 แก้ว' }, price: 699, compareAt: 825, veg: false, spicy: 1, prepMin: 15, emoji: '🍛', color: '#C8652F', popular: true, comboItems: ['butter-chicken-panang', 'green-curry-paneer', 'larb-samosa', 'thai-tea-chai', 'thai-tea-chai'], options: [SPICE] },
-  { id: 'combo-veggie-feast', kind: 'combo', categoryId: null, name: { en: 'Veggie Feast', th: 'ชุดมังสวิรัติ' }, desc: { en: 'Paneer Miang Kham + Chole Pad See Ew + Jungle Dal + Butterfly Pea Rose Cooler.', th: 'เมี่ยงคำปานีร์ + ผัดซีอิ๊วโชเล + แกงป่าถั่วเลนทิล + อัญชันกุหลาบโซดา' }, price: 499, compareAt: 616, veg: true, spicy: 2, prepMin: 12, emoji: '🥗', color: '#8FAE5D', comboItems: ['paneer-miang', 'chole-see-ew', 'jungle-dal', 'butterfly-rose'], options: [SPICE] },
+  { id: 'combo-solo-lunch', kind: 'combo', categoryId: null, name: { en: 'Solo Lunch Set', th: 'ชุดอิ่มคนเดียว' }, desc: { en: 'Pad Kaprao Moo Sab + Cha Yen + Bua Loy.', th: 'ผัดกะเพราหมูสับ + ชาเย็น + บัวลอย' }, price: 239, compareAt: 277, veg: false, spicy: 2, prepMin: 10, emoji: '🍱', color: '#E9A23B', comboItems: ['pad-kaprao', 'cha-yen', 'bua-loy'], options: [SPICE] },
+  { id: 'combo-thai-feast', kind: 'combo', categoryId: null, name: { en: 'Thai Feast for Two', th: 'ชุดอาหารไทยสำหรับสองท่าน' }, desc: { en: 'Tom Yum Goong + Gaeng Keow Wan Gai + Som Tam Thai + 2 Cha Yen.', th: 'ต้มยำกุ้ง + แกงเขียวหวานไก่ + ส้มตำไทย + ชาเย็น 2 แก้ว' }, price: 569, compareAt: 665, veg: false, spicy: 2, prepMin: 15, emoji: '🍲', color: '#C8652F', popular: true, comboItems: ['tom-yum-goong', 'green-curry', 'som-tam', 'cha-yen', 'cha-yen'], options: [SPICE] },
+  { id: 'combo-veggie', kind: 'combo', categoryId: null, name: { en: 'Veggie Set', th: 'ชุดมังสวิรัติ' }, desc: { en: 'Miang Kham + Pad See Ew Tofu + Tom Kha Hed + Butterfly Pea Lime Soda.', th: 'เมี่ยงคำ + ผัดซีอิ๊วเต้าหู้ + ต้มข่าเห็ด + อัญชันมะนาวโซดา' }, price: 429, compareAt: 516, veg: true, spicy: 1, prepMin: 12, emoji: '🥗', color: '#8FAE5D', comboItems: ['miang-kham', 'pad-see-ew', 'tom-kha-hed', 'anchan-soda'], options: [SPICE] },
 ];
 
 export const MENU: MenuItem[] = DEFS.map((d, i) => ({

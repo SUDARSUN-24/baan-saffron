@@ -1,6 +1,6 @@
 # Baan Saffron · Restaurant OS
 
-A complete, **live** cloud restaurant ordering and management system for a fictional Thai–Indian restaurant in Bangkok.
+A complete, **live** cloud restaurant ordering and management system for a fictional Thai restaurant in Bangkok.
 Guests scan a table QR code and order from their phone, the kitchen and waiters see it instantly, and the owner sees the numbers. Everything runs on Cloudflare's free tier, with mock payments only.
 
 **Live demo → https://baan-saffron.pages.dev**
@@ -155,7 +155,7 @@ The first deploy on a new account also needs a workers.dev subdomain (Dashboard 
 
 ## 2-minute demo script
 1. **(0:00) The pitch.** Open the [landing page](https://baan-saffron.pages.dev): *"A restaurant runs on four screens: guest, kitchen, waiter, owner. This is all of them, live on Cloudflare's edge, with no paid services."*
-2. **(0:15) Order.** Click **Watch an order flow live**. On the phone, search "butter", open *Butter Chicken Panang*, pick **Thai hot** and **Large**, add a *Mango Lassi* and **Send to kitchen**. *"The phone only sends item IDs and options; the server prices everything."*
+2. **(0:15) Order.** Click **Watch an order flow live**. On the phone, search "tom yum", open *Tom Yum Goong*, pick **Thai hot** and **Large**, add a *Cha Yen* and **Send to kitchen**. *"The phone only sends item IDs and options; the server prices everything."*
 3. **(0:40) Kitchen.** The ticket pops into *New* on the right, with a chime if Sound is on. Tap **Start** and the phone's tracker moves to *Preparing* by itself. Tap **Ready**. *"That's a WebSocket push from a Durable Object; if sockets are blocked it falls back to polling every 3 seconds."*
 4. **(1:00) Waiter.** Switch the right pane to **Waiter**. On the phone press **Call a waiter → Water** and it appears instantly. **Mark served**.
 5. **(1:15) While you wait.** On the phone, **Spin the wheel** and win a coupon. Show the memory game for two seconds.

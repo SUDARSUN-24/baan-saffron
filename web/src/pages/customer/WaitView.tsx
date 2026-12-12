@@ -39,7 +39,7 @@ export default function WaitView() {
           {[[t('wait.network'), WIFI.ssid], [t('wait.password'), WIFI.password]].map(([label, value]) => (
             <button key={label} onClick={() => copy(value)} className="flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-left transition hover:bg-white/15 active:scale-[0.99]">
               <span>
-                <span className="block text-[0.7rem] font-semibold opacity-70">{label}</span>
+                <span className="block text-xs font-semibold opacity-75">{label}</span>
                 <span className="font-mono text-base font-bold">{value}</span>
               </span>
               <span className="text-xs font-bold text-turmeric"><span className="inline-flex items-center gap-1">{copied === value ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}{copied === value ? t('common.copied') : t('wait.tapCopy')}</span></span>

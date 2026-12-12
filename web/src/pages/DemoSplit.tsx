@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { DEMO_PINS, TABLE_IDS } from '../../../shared/config';
 import type { LiveEvent } from '../../../shared/types';
@@ -8,6 +8,7 @@ import { clock, cx } from '../lib/format';
 import { savePin } from '../components/PinGate';
 import { LangToggle, LiveBadge, Logo } from '../components/ui';
 import { Armchair, Dot, RotateCcw, BarChart3, BookOpen, Check, CircleCheck, ConciergeBell, CreditCard, Flame, Footprints, Gift, PartyPopper, Receipt, RotateCw, ShoppingBag, Smartphone, Sparkles, Star, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { Monitor, Phone, ScaledFrame } from '../components/Frames';
 
 type Screen = 'kitchen' | 'staff' | 'admin';
 type Pane = 'guest' | Screen;
@@ -103,7 +104,7 @@ export default function DemoSplit() {
 
         <section className={cx('min-h-0 flex-1 flex-col items-center lg:flex lg:flex-none', mobilePane === 'guest' ? 'flex' : 'hidden')} aria-label={tx('Guest phone', 'มือถือลูกค้า')}>
           <div className="mb-3 flex h-8 items-center"><Caption icon={Smartphone} title={tx('Guest’s phone', 'มือถือลูกค้า')} sub={`${tx('Table', 'โต๊ะ')} ${table.slice(1)}`} /></div>
-          <Phone key={table} src={`/t/${table}`} title={tx('Guest phone', 'มือถือลูกค้า')} />
+          <Phone key={table} src={`/t/${table}`} title={tx('Guest phone', 'มือถือลูกค้า')} className="lg:w-[clamp(15rem,23vw,22rem)] lg:place-items-start" />
         </section>
 
         <section className={cx('min-h-0 min-w-0 flex-1 flex-col lg:flex', mobilePane !== 'guest' ? 'flex' : 'hidden')} aria-label={tx('Staff screen', 'จอพนักงาน')}>
@@ -245,71 +246,5 @@ function Caption({ icon: I, title, sub }: { icon: LucideIcon; title: string; sub
       <span className="font-bold whitespace-nowrap">{title}</span>
       <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-cream/70">{sub}</span>
     </p>
-  );
-}
-
-/** Measures the space an element is given. */
-function useBox<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [box, setBox] = useState({ w: 0, h: 0 });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, box] as const;
-}
-
-const PHONE_W = 390;
-const PHONE_H = 844;
-const BEZEL = 10;
-
-/** An iPhone-sized page (390×844), scaled down as one piece to fit the space available. */
-function Phone({ src, title }: { src: string; title: string }) {
-  const [ref, box] = useBox<HTMLDivElement>();
-  const scale = box.w && box.h ? Math.min(1, (box.h - BEZEL * 2) / PHONE_H, (box.w - BEZEL * 2) / PHONE_W) : 0;
-  return (
-    <div ref={ref} className="grid min-h-0 w-full flex-1 place-items-center lg:w-[clamp(15rem,23vw,22rem)] lg:place-items-start">
-      {scale > 0 && (
-        <div className="relative rounded-[2.6rem] bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,255,255,.08)]"
-          style={{ width: PHONE_W * scale + BEZEL * 2, height: PHONE_H * scale + BEZEL * 2, padding: BEZEL }}>
-          <div className="relative size-full overflow-hidden rounded-[2rem] bg-cream">
-            <iframe title={title} src={src} className="absolute top-0 left-0 origin-top-left border-0"
-              style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${scale})` }} />
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Monitor({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-[1.4rem] border border-white/10 bg-[#0d0b10] p-2 shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
-      <div className="flex shrink-0 items-center gap-1.5 px-2 pt-0.5 pb-2" aria-hidden>
-        <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-      </div>
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-kds-bg">{children}</div>
-    </div>
-  );
-}
-
-/**
- * Lays a page out at a laptop width and scales it down to the frame, so it keeps its real layout.
- * Narrow frames (phones) show the page at its natural size instead, where its mobile layout applies.
- */
-const SCREEN_W = 1024;
-function ScaledFrame({ src, title, hidden }: { src: string; title: string; hidden: boolean }) {
-  const [ref, box] = useBox<HTMLDivElement>();
-  const scale = !box.w ? 0 : box.w < 640 ? 1 : Math.min(1, box.w / SCREEN_W);
-  return (
-    <div ref={ref} className={cx('absolute inset-0', hidden && 'invisible')}>
-      {scale > 0 && (
-        <iframe title={title} src={src} className="absolute top-0 left-0 origin-top-left border-0"
-          style={{ width: box.w / scale, height: box.h / scale, transform: `scale(${scale})` }} />
-      )}
-    </div>
   );
 }

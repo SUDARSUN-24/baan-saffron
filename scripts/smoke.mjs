@@ -31,8 +31,8 @@ if (typeof WebSocket !== 'undefined') {
 await call('POST', `/staff/tables/${TABLE}/reset`, null, PIN.staff); // start clean
 const menu = await call('GET', '/menu');
 ok(menu.data.items?.length >= 25 && menu.data.categories.length === 5, `menu: ${menu.data.items.length} items, ${menu.data.categories.length} categories`);
-const curry = menu.data.items.find((i) => i.id === 'massaman-lamb');
-const drink = menu.data.items.find((i) => i.id === 'thai-tea-chai');
+const curry = menu.data.items.find((i) => i.id === 'massaman');
+const drink = menu.data.items.find((i) => i.id === 'cha-yen');
 
 const s = await call('POST', `/tables/${TABLE}/session`);
 ok(s.status === 200 && s.data.session.status === 'open', `session opened on ${TABLE}`);
@@ -48,11 +48,11 @@ ok(tampered.status === 201 && tampered.data.order.subtotal === drink.price, 'ser
 
 const order = await call('POST', `/sessions/${sid}/orders`, {
   lines: [
-    { itemId: curry.id, qty: 1, options: { spice: ['thai'], size: ['large'], add: ['naan'] } },
+    { itemId: curry.id, qty: 1, options: { spice: ['thai'], size: ['large'], add: ['roti'] } },
     { itemId: drink.id, qty: 2, options: { size: ['regular'], add: ['boba'] } },
   ],
 });
-const expected = curry.price + 60 + 49 + (drink.price + 25) * 2;
+const expected = curry.price + 60 + 35 + (drink.price + 15) * 2;
 ok(order.status === 201 && order.data.order.subtotal === expected, `order #${order.data.order?.number} placed, subtotal ฿${expected}`);
 const orderId = order.data.order.id;
 

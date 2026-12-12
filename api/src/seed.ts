@@ -32,10 +32,10 @@ function inserts(table: string, cols: string[], rows: unknown[][], chunk = 80): 
 }
 
 const REVIEW_LINES = [
-  ['The massaman lamb shank fell off the bone. Coming back!', 5], ['Tom yum pani puri is genius 🤯', 5],
+  ['The massaman fell apart with a spoon. Coming back!', 5], ['Best khao soi I have had outside Chiang Mai.', 5],
   ['Ordering from the table QR was so easy.', 5], ['Lovely staff, food came fast.', 4], ['Great curries, a bit loud on Friday night.', 4],
-  ['ผัดไทยมาคานีอร่อยมาก แปลกใหม่ดี', 5], ['บรรยากาศดี สั่งอาหารผ่านมือถือสะดวก', 5], ['ชาไทยมาซาลาหอมมาก', 4],
-  ['Biryani was good but I asked for Thai hot and it was mild.', 3], ['Waited a while for dessert.', 3], ['แกงเขียวหวานปานีร์ถูกปากมาก', 4],
+  ['ต้มยำกุ้งน้ำข้นอร่อยมาก รสจัดจ้าน', 5], ['บรรยากาศดี สั่งอาหารผ่านมือถือสะดวก', 5], ['ชาเย็นหอมมาก หวานกำลังดี', 4],
+  ['Som tam was good but I asked for Thai hot and it was mild.', 3], ['Waited a while for dessert.', 3], ['แกงเขียวหวานถูกปากมาก', 4],
 ] as const;
 
 export function buildSeed(now: number): string[] {

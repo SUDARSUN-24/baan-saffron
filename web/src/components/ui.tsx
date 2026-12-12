@@ -58,13 +58,13 @@ export function FoodArt({ item, size = 'md', className = '' }: { item: Pick<Menu
 export function LangToggle({ dark = false }: { dark?: boolean }) {
   const { lang, setLang } = useLang();
   return (
-    <div role="group" aria-label="Language" className={cx('flex rounded-full p-0.5 text-xs font-bold', dark ? 'bg-kds-line' : 'bg-sand')}>
+    <div role="group" aria-label="Language" className={cx('flex rounded-full p-1 text-sm font-bold', dark ? 'border border-kds-line' : 'bg-sand')}>
       {(['en', 'th'] as const).map((l) => (
         <button
           key={l}
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={cx('rounded-full px-2.5 py-1 transition', lang === l ? (dark ? 'bg-kds-text text-kds-bg' : 'bg-ink text-cream') : dark ? 'text-kds-dim' : 'text-cocoa')}
+          className={cx('min-h-9 rounded-full px-3 py-1.5 transition', lang === l ? (dark ? 'bg-kds-text text-kds-bg' : 'bg-ink text-cream') : dark ? 'text-kds-dim' : 'text-cocoa')}
         >
           {l === 'en' ? 'EN' : 'ไทย'}
         </button>

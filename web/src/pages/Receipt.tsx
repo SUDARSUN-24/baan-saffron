@@ -90,7 +90,7 @@ export default function Receipt() {
           ))}
         </ul>
         <p className="mt-6 text-center font-display text-lg">{t('receipt.thanks')}</p>
-        <p className="mt-2 text-center text-[0.7rem] text-muted">DEMO RECEIPT — fictional restaurant, no real payment was made.</p>
+        <p className="mt-2 text-center text-xs text-muted">DEMO RECEIPT — fictional restaurant, no real payment was made.</p>
       </article>
 
       <div className="no-print mx-auto mt-5 flex max-w-md flex-col gap-3">

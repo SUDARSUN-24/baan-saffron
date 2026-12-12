@@ -78,9 +78,9 @@ function StaffScreen() {
         <LiveBadge mode={mode} />
         <div className="ml-auto flex items-center gap-2">
           <button onClick={() => { if (!sound && unlockSound()) chimeCall(); setSound((s) => !s); }} aria-pressed={sound}
-            className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold', sound ? 'bg-leaf text-white' : 'bg-sand text-cocoa')}>{sound ? <Bell className="size-3.5" aria-hidden /> : <BellOff className="size-3.5" aria-hidden />} {t('kds.sound')}</button>
+            className={cx('inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold', sound ? 'border-leaf bg-leaf text-white' : 'border-line text-cocoa hover:bg-sand')}>{sound ? <Bell className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />} {t('kds.sound')}</button>
           <LangToggle />
-          <button onClick={lock} className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-cocoa"><Lock className="size-3.5" aria-hidden /> {t('pin.lock')}</button>
+          <button onClick={lock} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-line px-4 text-sm font-bold text-cocoa hover:bg-sand"><Lock className="size-4" aria-hidden /> {t('pin.lock')}</button>
         </div>
       </header>
 
@@ -115,16 +115,18 @@ function StaffScreen() {
                 {data.calls.map((c) => {
                   const [CallIcon, tone] = REASON_ICON[c.reason] ?? [Hand, 'bg-sand text-cocoa'];
                   return (
-                  <li key={c.id} className={cx('flex items-center gap-3 rounded-2xl p-3', c.status === 'open' ? 'bg-chili/10 ring-2 ring-chili/40' : 'bg-sand/60')}>
+                  <li key={c.id} className={cx('flex flex-wrap items-center gap-3 rounded-2xl p-3', c.status === 'open' ? 'bg-chili/10 ring-2 ring-chili/40' : 'bg-sand/60')}>
                     <span className={cx('grid size-10 shrink-0 place-items-center rounded-xl', tone)} aria-hidden><CallIcon className="size-5" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{c.tableId} · {t(`call.${c.reason}` as TKey)}</p>
                       <p className="text-xs text-muted">{ago(c.createdAt, now, lang)}{c.status === 'ack' && ` · ${t('call.ack')}`}</p>
                     </div>
-                    {c.status === 'open' && <button className="rounded-full bg-ink px-3 py-2 text-xs font-bold text-cream active:scale-95"
+                    <div className="flex w-full gap-2">
+                    {c.status === 'open' && <button className="min-h-11 flex-1 rounded-full border-2 border-ink px-4 text-sm font-bold text-ink hover:bg-ink hover:text-cream active:scale-95"
                       onClick={() => act(() => endpoints.updateCall(pin, c.id, 'ack'), undefined, (d) => ({ ...d, calls: d.calls.map((x) => (x.id === c.id ? { ...x, status: 'ack' } : x)) }))}>{t('staff.ack')}</button>}
-                    <button className="inline-flex items-center gap-1 rounded-full bg-leaf px-3 py-2 text-xs font-bold text-white active:scale-95"
-                      onClick={() => act(() => endpoints.updateCall(pin, c.id, 'resolved'), undefined, dropCall(c.id))}><Check className="size-3.5" strokeWidth={3} aria-hidden />{t('staff.resolve')}</button>
+                    <button className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-leaf px-4 text-sm font-bold text-white hover:brightness-110 active:scale-95"
+                      onClick={() => act(() => endpoints.updateCall(pin, c.id, 'resolved'), undefined, dropCall(c.id))}><Check className="size-4" strokeWidth={3} aria-hidden />{t('staff.resolve')}</button>
+                    </div>
                   </li>
                   );
                 })}

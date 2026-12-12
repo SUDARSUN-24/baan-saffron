@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes, Link } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LangProvider } from './lib/i18n';
 import { Spinner, ToastProvider, Empty } from './components/ui';
+import { Cursor } from './components/Cursor';
 import './index.css';
 
 // Lets CSS hide scroll-reveal content only when JS is running (it stays visible otherwise).
@@ -59,6 +60,7 @@ createRoot(document.getElementById('root')!).render(
               </Routes>
             </Suspense>
           </BrowserRouter>
+          <Cursor />
         </ToastProvider>
       </LangProvider>
     </QueryClientProvider>

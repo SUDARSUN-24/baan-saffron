@@ -42,12 +42,12 @@ export default function OrdersView() {
               <div className="absolute top-[2.15rem] right-10 left-10 h-1 rounded-full bg-sand" />
               <div className="absolute top-[2.15rem] left-10 h-1 rounded-full bg-chili transition-all duration-700" style={{ width: `calc((100% - 5rem) * ${step / 3})` }} />
               {STEPS.map((s, i) => (
-                <li key={s} className="relative flex w-14 flex-col items-center gap-1.5 text-center" aria-current={i === step ? 'step' : undefined}>
+                <li key={s} className="relative flex w-16 flex-col items-center gap-1.5 text-center" aria-current={i === step ? 'step' : undefined}>
                   <span className={cx('grid size-9 place-items-center rounded-full text-base transition',
                     i < step ? 'bg-chili text-white' : i === step ? 'bg-chili text-white ring-4 ring-chili/20' : 'bg-sand text-muted')}>
                     {(() => { const I = i < step ? Check : ICONS[s]; return <I className="size-4" strokeWidth={i < step ? 3 : 2} aria-hidden />; })()}
                   </span>
-                  <span className={cx('text-[0.65rem] leading-tight font-bold', i <= step ? 'text-ink' : 'text-muted')}>{t(`status.${s}` as TKey)}</span>
+                  <span className={cx('text-xs leading-tight font-bold', i <= step ? 'text-ink' : 'text-muted')}>{t(`status.${s}` as TKey)}</span>
                 </li>
               ))}
             </ol>
@@ -60,7 +60,7 @@ export default function OrdersView() {
                     <p className="font-semibold">{L(i.name)}</p>
                     {i.options.length > 0 && <p className="text-xs text-muted">{i.options.map((x) => L(x.name)).join(' · ')}</p>}
                   </div>
-                  <span className={cx('mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-bold',
+                  <span className={cx('mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-xs font-bold',
                     i.status === 'served' ? 'bg-leaf-soft text-leaf' : i.status === 'ready' ? 'bg-saffron/30 text-cocoa' : i.status === 'preparing' ? 'bg-chili/10 text-chili' : 'bg-sand text-muted')}>
                     {t(`status.${i.status}` as TKey)}
                   </span>

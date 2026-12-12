@@ -6,7 +6,7 @@ import { cart } from '../../lib/cart';
 import { baht, cx } from '../../lib/format';
 import { FoodArt, Sheet, Spicy, Spinner, Steam, useToast } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
-import { Gift, Leaf, Search } from 'lucide-react';
+import { Clock, Gift, Leaf, Search } from 'lucide-react';
 
 export default function MenuView() {
   const { t, L, lang } = useLang();
@@ -47,6 +47,7 @@ export default function MenuView() {
           <span className="absolute top-16 right-14 text-2xl animate-float" style={{ animationDelay: '-2s' }} aria-hidden>🌶️</span>
           <p className="relative text-sm font-semibold text-turmeric">{t('menu.hello')}</p>
           <h1 className="relative font-display text-[2.1rem] leading-tight font-semibold">Baan Saffron</h1>
+          <p className="relative -mt-0.5 text-sm font-semibold text-turmeric/90">บ้านแซฟฟรอน · {lang === 'en' ? 'Thai kitchen' : 'ครัวไทย'}</p>
           <p className="relative mt-2 text-sm leading-relaxed text-cream/85">{t('menu.helloSub')}</p>
         </section>
       )}
@@ -82,7 +83,7 @@ export default function MenuView() {
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-display text-lg leading-tight font-semibold">{L(m.name)}</p>
-                    {m.compareAt && <span className="shrink-0 rounded-full bg-leaf px-2 py-0.5 text-[0.7rem] font-bold text-white">{t('menu.save')} {baht(m.compareAt - m.price)}</span>}
+                    {m.compareAt && <span className="shrink-0 rounded-full bg-leaf px-2 py-0.5 text-xs font-bold text-white">{t('menu.save')} {baht(m.compareAt - m.price)}</span>}
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs text-muted">{L(m.desc)}</p>
                   <p className="mt-2 font-bold tabular">
@@ -127,7 +128,7 @@ function ItemRow({ item, index, onOpen }: { item: MenuItem; index: number; onOpe
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start gap-2">
             <p className="flex-1 leading-tight font-bold">{L(item.name)}</p>
-            {item.popular && !sold && <span className="shrink-0 rounded-full bg-turmeric/40 px-2 py-0.5 text-[0.65rem] font-bold text-cocoa">★ {t('common.popular')}</span>}
+            {item.popular && !sold && <span className="shrink-0 rounded-full bg-turmeric/40 px-2 py-0.5 text-xs font-bold text-cocoa">★ {t('common.popular')}</span>}
           </div>
           <p className="text-xs text-muted">{lang === 'en' ? item.name.th : item.name.en}</p>
           <p className="mt-1 line-clamp-2 text-xs leading-snug text-cocoa/80">{L(item.desc)}</p>
@@ -135,7 +136,7 @@ function ItemRow({ item, index, onOpen }: { item: MenuItem; index: number; onOpe
             <span className="font-bold tabular">{baht(item.price)}</span>
             {item.veg && <span className="grid size-5 place-items-center rounded-full bg-leaf-soft text-leaf" title={t('common.veg')} role="img" aria-label={t('common.veg')}><Leaf className="size-3" aria-hidden /></span>}
             <Spicy level={item.spicy} className="whitespace-nowrap" />
-            <span className="text-[0.7rem] whitespace-nowrap text-muted">⏱ {item.prepMin}′</span>
+            <span className="inline-flex items-center gap-1 text-xs whitespace-nowrap text-muted"><Clock className="size-3.5" aria-hidden />{item.prepMin} min</span>
             <span className="ml-auto">
               {sold
                 ? <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-cream">{t('common.soldOut')}</span>
@@ -182,7 +183,7 @@ function ItemSheet({ item, onClose, tableId }: { item: MenuItem | null; onClose:
       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
         {item.veg && <span className="inline-flex items-center gap-1 rounded-full bg-leaf-soft px-2 py-0.5 font-bold text-leaf"><Leaf className="size-3" aria-hidden />{t('common.veg')}</span>}
         <Spicy level={item.spicy} />
-        <span className="text-muted">⏱ {t('menu.prep')} {item.prepMin} {t('common.min')}</span>
+        <span className="inline-flex items-center gap-1 text-muted"><Clock className="size-4" aria-hidden />{t('menu.prep')} {item.prepMin} {t('common.min')}</span>
       </div>
       <p className="mt-3 text-[0.95rem] leading-relaxed text-cocoa">{L(item.desc)}</p>
 
@@ -199,7 +200,7 @@ function ItemSheet({ item, onClose, tableId }: { item: MenuItem | null; onClose:
         <fieldset key={g.id} className="mt-5">
           <legend className="mb-2 flex w-full items-center justify-between font-bold">
             {L(g.name)}
-            <span className={cx('rounded-full px-2 py-0.5 text-[0.65rem] font-bold uppercase', g.required ? 'bg-chili/10 text-chili' : 'bg-sand text-muted')}>{g.required ? t('menu.required') : t('menu.optional')}</span>
+            <span className={cx('rounded-full px-2 py-0.5 text-xs font-bold uppercase', g.required ? 'bg-chili/10 text-chili' : 'bg-sand text-muted')}>{g.required ? t('menu.required') : t('menu.optional')}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {g.choices.map((c) => {
@@ -209,6 +210,8 @@ function ItemSheet({ item, onClose, tableId }: { item: MenuItem | null; onClose:
                   onClick={() => toggle(g.id, c.id, g.type === 'single')}>
                   {g.type === 'multi' && <span aria-hidden>{on ? '✓' : '+'}</span>}
                   {L(c.name)}{c.price > 0 && <span className="opacity-70">+{baht(c.price)}</span>}
+                  {/* Spice choices show how hot they are: no chilli for mild, up to three for very hot */}
+                  {g.id === 'spice' && g.choices.indexOf(c) > 0 && <Spicy level={g.choices.indexOf(c)} className={on ? 'text-turmeric [&_svg]:fill-turmeric/30' : ''} />}
                 </button>
               );
             })}
