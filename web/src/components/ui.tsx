@@ -173,7 +173,7 @@ export function QR({ value, size = 220, className = '', dark = '#2A1A12' }: { va
 }
 
 export function Spinner({ className = '' }: { className?: string }) {
-  return <span className={cx('inline-block size-5 animate-spin rounded-full border-2 border-current border-t-transparent', className)} aria-label="Loading" />;
+  return <span className={cx('inline-block size-5 animate-spin rounded-full border-2 border-current border-t-transparent', className)} role="status" aria-label="Loading" />;
 }
 
 export function Empty({ icon, title, sub, children }: { icon: ReactNode; title: string; sub?: string; children?: ReactNode }) {
