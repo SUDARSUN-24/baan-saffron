@@ -263,7 +263,7 @@ function TableCard({ g, now, fresh, actions }: { g: TableGroup; now: number; fre
               <li key={i.id}>
                 {/* One tap marks the dish ready; tapping a ready dish puts it back to cooking */}
                 <button aria-pressed={i.status === 'ready'} onClick={() => actions.setItem(o, i.id, i.status === 'ready' ? 'preparing' : 'ready')}
-                  className={cx('flex w-full items-start gap-3 px-3 py-3 text-left transition hover:bg-kds-line/50 active:bg-kds-line', i.status === 'ready' && 'opacity-75')}>
+                  className={cx('flex w-full items-start gap-3 px-3 py-3 text-left transition hover:bg-kds-line/50 active:bg-kds-line', i.status === 'ready' && 'opacity-85')}>
                   <span className="grid min-w-10 place-items-center rounded-lg bg-kds-line py-1 text-xl font-black tabular">{i.qty}</span>
                   <span className="min-w-0 flex-1">
                     <span className={cx('block text-xl leading-tight font-bold', i.status === 'ready' && 'line-through')}>{L(i.name)}</span>
