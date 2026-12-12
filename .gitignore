@@ -7,3 +7,7 @@ api/seed.sql
 e2e-shots
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Local tooling and notes, not part of the project
+.claude/
+DESIGN.md
