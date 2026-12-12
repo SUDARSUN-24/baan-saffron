@@ -27,11 +27,11 @@
   --color-teal: #1f8a83;
 
   /* Kitchen (dark, high contrast) */
-  --color-kds-bg: #0c0d10;
-  --color-kds-card: #17191e;
-  --color-kds-line: #2a2e36;
+  --color-kds-bg: #110c09;
+  --color-kds-card: #1d1612;
+  --color-kds-line: #362a22;
   --color-kds-text: #f4f1ea;
-  --color-kds-dim: #9aa0aa;
+  --color-kds-dim: #aa9d91;
   --color-ok: #34d399;
   --color-warn: #facc15;
   --color-late: #f87171;

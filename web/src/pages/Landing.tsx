@@ -36,7 +36,7 @@ function Hero() {
       <div className="blob top-[-10rem] left-[-8rem] size-[34rem] bg-chili" />
       <div className="blob top-[4rem] right-[-10rem] size-[30rem] bg-saffron" style={{ animationDelay: '-6s' }} />
       <div className="blob bottom-[-14rem] left-[30%] size-[32rem] bg-lotus/80" style={{ animationDelay: '-11s' }} />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgb(22_10_26/.55)_70%)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgb(26_15_10/.55)_70%)]" />
 
       <nav className="relative z-10 mx-auto flex max-w-6xl items-center gap-3 px-4 py-5">
         <Logo size={40} className="drop-shadow-[0_4px_14px_rgba(232,163,61,.5)]" />
@@ -158,7 +158,7 @@ function LiveScene() {
 
       {/* Kitchen ticket */}
       <div className="absolute right-0 bottom-6 z-10 w-[15rem] rotate-3 sm:w-64">
-        <div className="rounded-2xl border border-white/10 bg-[#17191e]/95 p-3.5 text-kds-text shadow-[0_30px_60px_-20px_rgba(0,0,0,.8)] backdrop-blur">
+        <div className="rounded-2xl border border-white/10 bg-[#1d1612]/95 p-3.5 text-kds-text shadow-[0_30px_60px_-20px_rgba(0,0,0,.8)] backdrop-blur">
           <div className="flex items-center gap-2 text-[0.65rem] font-bold tracking-[0.2em] text-kds-dim uppercase"><Flame className="size-3.5 text-orange-400" aria-hidden />{tx('Kitchen', 'ครัว')}<span className="ml-auto flex items-center gap-1 tracking-normal normal-case"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Live</span></div>
           {phase === 0 ? (
             <div className="mt-3 grid h-[7.4rem] place-items-center rounded-xl border border-dashed border-white/15 text-xs text-kds-dim">{tx('Waiting for orders…', 'รอออเดอร์…')}</div>
@@ -221,7 +221,7 @@ function Screens() {
               tags={[tx('Mobile-first', 'ออกแบบเพื่อมือถือ'), 'EN / ไทย', tx('Split bill', 'แยกบิล')]} />
           </Reveal>
           <Reveal delay={80}>
-            <ScreenCard to="/kitchen" pin={DEMO_PINS.kitchen} gradient="from-[#0c0d10] via-[#1d2129] to-[#30343e]" icon={Flame}
+            <ScreenCard to="/kitchen" pin={DEMO_PINS.kitchen} gradient="from-[#110c09] via-[#231a14] to-[#3a2c22]" icon={Flame}
               title={tx('Kitchen display', 'จอครัว')} body={tx('Tickets arrive with a chime, and timers turn yellow at 10 min and red at 15.', 'ตั๋วเข้าพร้อมเสียง ตัวจับเวลาเป็นสีเหลืองที่ 10 นาที แดงที่ 15')} />
           </Reveal>
           <Reveal delay={160}>

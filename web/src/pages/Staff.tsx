@@ -21,7 +21,7 @@ const STATUS_STYLE: Record<TableStatus, { bg: string; dot: string; icon: LucideI
   waiting: { bg: 'bg-orange-50 border-orange-300 text-orange-900', dot: 'bg-orange-400', icon: Hourglass },
   eating: { bg: 'bg-leaf-soft border-leaf/50 text-green-900', dot: 'bg-leaf', icon: UtensilsCrossed },
   needs_bill: { bg: 'bg-chili/10 border-chili text-chili-deep', dot: 'bg-chili', icon: Receipt },
-  paid: { bg: 'bg-violet-50 border-violet-300 text-violet-900', dot: 'bg-violet-400', icon: CircleCheck },
+  paid: { bg: 'bg-teal-50 border-teal-300 text-teal-900', dot: 'bg-teal', icon: CircleCheck },
 };
 /** Icon and its colour for each kind of waiter call */
 const REASON_ICON: Record<string, [LucideIcon, string]> = {
