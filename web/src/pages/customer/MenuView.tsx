@@ -37,7 +37,7 @@ export default function MenuView() {
   return (
     <div>
       {!ordered && !q && (
-        <section className="mesh grain relative mb-5 overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-chili via-[#a8364a] to-plum p-5 pr-24 text-cream shadow-lift animate-rise">
+        <section className="mesh grain relative mb-5 overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-chili via-[#a3412c] to-plum p-5 pr-24 text-cream shadow-lift animate-rise">
           <div className="blob -top-16 -right-10 size-48 bg-saffron/70" />
           <div className="blob -bottom-20 left-0 size-44 bg-lotus/60" style={{ animationDelay: '-8s' }} />
           <svg viewBox="0 0 64 64" className="absolute -right-6 -bottom-6 size-36 text-turmeric/25 animate-spin-slow" aria-hidden>

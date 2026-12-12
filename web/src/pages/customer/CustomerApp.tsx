@@ -142,7 +142,7 @@ function Shell({ tableId, view, menu, refresh, mode, reopen }: { tableId: string
                 <p className="truncate font-display text-lg font-semibold">Baan Saffron</p>
                 <LiveBadge mode={mode} />
               </div>
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-gradient-to-br from-plum to-[#5a2146] px-3 py-1.5 text-sm font-bold text-cream shadow-[0_6px_14px_-8px_rgba(43,19,49,.9)]">{t('common.table')} {tableId.slice(1)}</span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-gradient-to-br from-plum to-[#5c3826] px-3 py-1.5 text-sm font-bold text-cream shadow-[0_6px_14px_-8px_rgba(48,29,21,.9)]">{t('common.table')} {tableId.slice(1)}</span>
               <LangToggle />
             </div>
           </header>

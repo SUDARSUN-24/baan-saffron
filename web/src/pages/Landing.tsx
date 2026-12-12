@@ -333,21 +333,21 @@ function Diagram({ vertical, className, label, labels }: { vertical: boolean; cl
     ? { guest: [95, 60], staff: [265, 60], worker: [180, 240], hub: [95, 420], db: [265, 420] }
     : { guest: [120, 90], staff: [120, 250], worker: [470, 170], hub: [720, 90], db: [720, 250] };
   const icon = { guest: Smartphone, staff: ChefHat, worker: Zap, hub: Radio, db: Database } as const;
-  const accent = { guest: '#E2557F', staff: '#7CC7F0', worker: '#F6C453', hub: '#E2557F', db: '#7CC7F0' } as const;
+  const accent = { guest: '#D9774A', staff: '#7CC7F0', worker: '#F6C453', hub: '#D9774A', db: '#7CC7F0' } as const;
   const paths = vertical
     ? [
       { d: 'M95 94 C 95 160, 180 150, 180 206', c: '#F6C453' },
       { d: 'M265 94 C 265 160, 180 150, 180 206', c: '#F6C453' },
-      { d: 'M180 274 C 180 340, 95 330, 95 386', c: '#E2557F' },
+      { d: 'M180 274 C 180 340, 95 330, 95 386', c: '#D9774A' },
       { d: 'M180 274 C 180 340, 265 330, 265 386', c: '#7CC7F0' },
-      { d: 'M14 400 C 2 320, 2 160, 14 80', c: '#E2557F' },
+      { d: 'M14 400 C 2 320, 2 160, 14 80', c: '#D9774A' },
     ]
     : [
       { d: 'M200 90 C 290 90, 300 170, 390 170', c: '#F6C453' },
       { d: 'M200 250 C 290 250, 300 170, 390 170', c: '#F6C453' },
-      { d: 'M550 170 C 600 170, 600 90, 640 90', c: '#E2557F' },
+      { d: 'M550 170 C 600 170, 600 90, 640 90', c: '#D9774A' },
       { d: 'M550 170 C 600 170, 600 250, 640 250', c: '#7CC7F0' },
-      { d: 'M800 90 C 870 90, 870 20, 450 20 C 120 20, 120 40, 120 56', c: '#E2557F' },
+      { d: 'M800 90 C 870 90, 870 20, 450 20 C 120 20, 120 40, 120 56', c: '#D9774A' },
     ];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={cx('w-full', className)} role="img" aria-label={label}>
@@ -362,7 +362,7 @@ function Diagram({ vertical, className, label, labels }: { vertical: boolean; cl
         const I = icon[k];
         return (
           <g key={k} transform={`translate(${x} ${y})`}>
-            <rect x="-80" y="-34" width="160" height="68" rx="18" fill="#2b1331" stroke={accent[k]} strokeOpacity=".7" />
+            <rect x="-80" y="-34" width="160" height="68" rx="18" fill="#301d15" stroke={accent[k]} strokeOpacity=".7" />
             <I x={-66} y={-12} width={24} height={24} color={accent[k]} strokeWidth={1.75} aria-hidden />
             <text x="-26" y="-6" fill="#FBF4E8" fontSize="14" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">{labels[k][0]}</text>
             <text x="-26" y="13" fill="#FBF4E8" fillOpacity=".6" fontSize="10.5" fontFamily="Plus Jakarta Sans, sans-serif">{labels[k][1]}</text>
@@ -400,7 +400,7 @@ function Walkthrough() {
         <ol className="relative space-y-4 before:absolute before:top-4 before:bottom-4 before:left-[1.35rem] before:w-0.5 before:bg-gradient-to-b before:from-saffron before:via-chili before:to-lotus">
           {steps.map(([StepIcon, h, b], i) => (
             <Reveal as="li" key={i} delay={i * 60} className="relative flex gap-4">
-              <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-plum to-[#5a2146] text-turmeric shadow-lift ring-4 ring-cream"><StepIcon className="size-5" aria-hidden /></span>
+              <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-plum to-[#5c3826] text-turmeric shadow-lift ring-4 ring-cream"><StepIcon className="size-5" aria-hidden /></span>
               <div className="card lift flex-1 p-4">
                 <p className="text-xs font-bold tracking-widest text-muted uppercase tabular">{tx('Step', 'ขั้นที่')} {i + 1}</p>
                 <p className="font-display text-xl font-semibold">{h}</p>
