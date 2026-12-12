@@ -3,9 +3,10 @@ import { clock, cx, baht } from '../../lib/format';
 import type { OrderStatus } from '../../lib/types-extra';
 import { Empty } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
+import { Check, ChefHat, ClipboardList, ConciergeBell, Flame, Smile, type LucideIcon } from 'lucide-react';
 
 const STEPS: OrderStatus[] = ['received', 'preparing', 'ready', 'served'];
-const ICONS: Record<string, string> = { received: '📝', preparing: '🔥', ready: '🛎️', served: '😋' };
+const ICONS: Record<string, LucideIcon> = { received: ClipboardList, preparing: Flame, ready: ConciergeBell, served: Smile };
 
 export default function OrdersView() {
   const { t, L } = useLang();
@@ -13,7 +14,7 @@ export default function OrdersView() {
   const orders = [...view.orders].reverse();
 
   if (!orders.length) {
-    return <Empty icon="🍳" title={t('orders.empty')} sub={t('orders.emptySub')}><button className="btn btn-primary" onClick={() => setTab('menu')}>{t('nav.menu')}</button></Empty>;
+    return <Empty icon={<ChefHat />} title={t('orders.empty')} sub={t('orders.emptySub')}><button className="btn btn-primary" onClick={() => setTab('menu')}>{t('nav.menu')}</button></Empty>;
   }
 
   return (
@@ -31,9 +32,9 @@ export default function OrdersView() {
                 <p className="font-bold">{t('orders.order')} #{o.number}</p>
                 <p className="text-xs text-muted">{clock(o.createdAt)} · {baht(o.subtotal)}</p>
               </div>
-              <span className={cx('rounded-full px-3 py-1 text-xs font-bold',
+              <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
                 o.status === 'served' ? 'bg-leaf-soft text-leaf' : o.status === 'ready' ? 'bg-saffron text-ink animate-pulse' : 'bg-sand text-cocoa')}>
-                {ICONS[o.status]} {t(`status.${o.status}` as TKey)}
+                {(() => { const I = ICONS[o.status]; return I ? <I className="size-3.5" aria-hidden /> : null; })()}{t(`status.${o.status}` as TKey)}
               </span>
             </div>
             {/* Progress tracker */}
@@ -43,8 +44,8 @@ export default function OrdersView() {
               {STEPS.map((s, i) => (
                 <li key={s} className="relative flex w-14 flex-col items-center gap-1.5 text-center" aria-current={i === step ? 'step' : undefined}>
                   <span className={cx('grid size-9 place-items-center rounded-full text-base transition',
-                    i < step ? 'bg-chili text-white' : i === step ? 'bg-chili text-white ring-4 ring-chili/20' : 'bg-sand grayscale')}>
-                    {i < step ? '✓' : ICONS[s]}
+                    i < step ? 'bg-chili text-white' : i === step ? 'bg-chili text-white ring-4 ring-chili/20' : 'bg-sand text-muted')}>
+                    {(() => { const I = i < step ? Check : ICONS[s]; return <I className="size-4" strokeWidth={i < step ? 3 : 2} aria-hidden />; })()}
                   </span>
                   <span className={cx('text-[0.65rem] leading-tight font-bold', i <= step ? 'text-ink' : 'text-muted')}>{t(`status.${s}` as TKey)}</span>
                 </li>

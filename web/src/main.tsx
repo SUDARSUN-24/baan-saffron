@@ -1,4 +1,5 @@
 import { StrictMode, Suspense, lazy } from 'react';
+import { UtensilsCrossed } from 'lucide-react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, Link } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -30,7 +31,7 @@ function Fallback() {
 function NotFound() {
   return (
     <div className="paper grid min-h-dvh place-items-center">
-      <Empty icon="🍽️" title="This page isn’t on the menu" sub="Head back to the start to try the demo.">
+      <Empty icon={<UtensilsCrossed />} title="This page isn’t on the menu" sub="Head back to the start to try the demo.">
         <Link to="/" className="btn btn-primary">Go to the start</Link>
       </Empty>
     </div>

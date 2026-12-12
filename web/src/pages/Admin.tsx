@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  AlertTriangle, ArrowUpRight, Armchair, BarChart3, BookOpen, Check, ConciergeBell, Eye, EyeOff, Flame, Heart, Leaf, Lightbulb, Lock, Pencil, Printer, QrCode,
+  Receipt, RotateCcw, Search, Star, Timer, UtensilsCrossed, Wallet, X, type LucideIcon,
+} from 'lucide-react';
 import { TABLE_IDS } from '../../../shared/config';
 import type { Category, L10n, MenuItem, PayMethod, StatsView } from '../lib/types-extra';
 import { ApiError, endpoints } from '../lib/api';
@@ -52,10 +56,10 @@ function AdminScreen() {
     finally { setResetting(false); setConfirmReset(false); }
   };
 
-  const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: 'overview', label: tx('Overview', 'ภาพรวม'), icon: '📊' },
-    { id: 'menu', label: tx('Menu', 'เมนู'), icon: '📖' },
-    { id: 'qr', label: tx('Table QR codes', 'QR โต๊ะ'), icon: '🔳' },
+  const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+    { id: 'overview', label: tx('Overview', 'ภาพรวม'), icon: BarChart3 },
+    { id: 'menu', label: tx('Menu', 'เมนู'), icon: BookOpen },
+    { id: 'qr', label: tx('Table QR codes', 'QR โต๊ะ'), icon: QrCode },
   ];
 
   return (
@@ -65,16 +69,16 @@ function AdminScreen() {
           <Link to="/" className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-xl font-semibold">{tx('Owner', 'เจ้าของร้าน')}</span></Link>
           <LiveBadge mode={mode} />
           <div className="ml-auto flex items-center gap-2">
-            <button onClick={() => setConfirmReset(true)} className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-cocoa">↺ {tx('Reset demo', 'รีเซ็ตเดโม')}</button>
+            <button onClick={() => setConfirmReset(true)} className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-cocoa"><RotateCcw className="size-3.5" aria-hidden /> {tx('Reset demo', 'รีเซ็ตเดโม')}</button>
             <LangToggle />
-            <button onClick={lock} className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-cocoa">🔒 {tx('Lock', 'ล็อก')}</button>
+            <button onClick={lock} className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-cocoa"><Lock className="size-3.5" aria-hidden /> {tx('Lock', 'ล็อก')}</button>
           </div>
         </div>
         <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 no-scrollbar" aria-label="Sections">
           {TABS.map((x) => (
             <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
-              className={cx('border-b-[3px] px-3 py-2.5 text-sm font-bold whitespace-nowrap transition', tab === x.id ? 'border-chili text-ink' : 'border-transparent text-muted hover:text-cocoa')}>
-              <span aria-hidden>{x.icon}</span> {x.label}
+              className={cx('inline-flex items-center gap-1.5 border-b-[3px] px-3 py-2.5 text-sm font-bold whitespace-nowrap transition', tab === x.id ? 'border-chili text-ink' : 'border-transparent text-muted hover:text-cocoa')}>
+              <x.icon className={cx('size-4', tab === x.id && 'text-chili')} aria-hidden /> {x.label}
             </button>
           ))}
         </nav>
@@ -93,7 +97,7 @@ function AdminScreen() {
         )}</p>
         <div className="mt-5 flex gap-2">
           <button className="btn btn-ghost flex-1" onClick={() => setConfirmReset(false)}>{tx('Cancel', 'ยกเลิก')}</button>
-          <button className="btn btn-primary flex-1" disabled={resetting} onClick={reset}>{resetting ? <Spinner /> : '↺'} {tx('Reset', 'รีเซ็ต')}</button>
+          <button className="btn btn-primary flex-1" disabled={resetting} onClick={reset}>{resetting ? <Spinner /> : <RotateCcw className="size-4" aria-hidden />} {tx('Reset', 'รีเซ็ต')}</button>
         </div>
       </Sheet>
     </div>
@@ -123,21 +127,21 @@ function Overview({ range, setRange }: { range: 'today' | '7d'; setRange: (r: 't
         </div>
       </div>
 
-      {!s ? (q.error ? <Empty icon="⚠️" title={q.error instanceof ApiError ? q.error.message : 'Error'} /> : <div className="grid place-items-center py-24 text-saffron-deep"><Spinner className="size-10" /></div>) : (
+      {!s ? (q.error ? <Empty icon={<AlertTriangle />} title={q.error instanceof ApiError ? q.error.message : 'Error'} /> : <div className="grid place-items-center py-24 text-saffron-deep"><Spinner className="size-10" /></div>) : (
         <>
           <div className="flex flex-wrap gap-2 text-sm font-semibold text-cocoa">
-            <LivePill icon="🪑" label={tx('Tables seated', 'โต๊ะที่มีลูกค้า')} value={`${s.live.openTables}/${TABLE_IDS.length}`} />
-            <LivePill icon="🔥" label={tx('Orders in kitchen', 'ออเดอร์ในครัว')} value={s.live.activeOrders} />
-            <LivePill icon="🛎️" label={tx('Open waiter calls', 'การเรียกพนักงาน')} value={s.live.openCalls} alert={s.live.openCalls > 0} />
+            <LivePill icon={Armchair} label={tx('Tables seated', 'โต๊ะที่มีลูกค้า')} value={`${s.live.openTables}/${TABLE_IDS.length}`} />
+            <LivePill icon={Flame} label={tx('Orders in kitchen', 'ออเดอร์ในครัว')} value={s.live.activeOrders} />
+            <LivePill icon={ConciergeBell} label={tx('Open waiter calls', 'การเรียกพนักงาน')} value={s.live.openCalls} alert={s.live.openCalls > 0} />
           </div>
 
           <div className="stagger grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-            <Stat i={0} icon="💰" accent="from-chili to-lotus" label={tx('Sales', 'ยอดขาย')} value={<CountUp value={s.sales} format={baht} />} sub={tx(`${s.bills} paid bills`, `${s.bills} บิลที่ชำระ`)} big />
-            <Stat i={1} icon="🧾" accent="from-saffron to-chili" label={tx('Orders', 'ออเดอร์')} value={<CountUp value={s.orders} />} sub={tx('sent to kitchen', 'ส่งเข้าครัว')} />
-            <Stat i={2} icon="🍽️" accent="from-turmeric to-saffron" label={tx('Avg bill', 'ยอดเฉลี่ยต่อบิล')} value={<CountUp value={s.avgOrderValue} format={baht} />} sub={tx('before tips', 'ไม่รวมทิป')} />
-            <Stat i={3} icon="⏱️" accent="from-teal to-leaf" label={tx('Avg prep time', 'เวลาเตรียมเฉลี่ย')} value={s.avgPrepMin == null ? '—' : <><CountUp value={s.avgPrepMin} format={(n) => n.toFixed(1)} /> {tx('min', 'นาที')}</>} sub={tx('order → ready', 'สั่ง → พร้อม')} />
-            <Stat i={4} icon="💛" accent="from-lotus to-plum" label={tx('Tips', 'ทิป')} value={<CountUp value={s.tips} format={baht} />} sub={tx(`${baht(s.discounts)} in rewards`, `ส่วนลดรางวัล ${baht(s.discounts)}`)} />
-            <Stat i={5} icon="⭐" accent="from-mango to-turmeric" label={tx('Rating', 'คะแนนรีวิว')} value={s.rating.avg == null ? '—' : <><CountUp value={s.rating.avg} format={(n) => n.toFixed(1)} /> ★</>} sub={tx(`${s.rating.count} reviews`, `${s.rating.count} รีวิว`)} />
+            <Stat i={0} icon={Wallet} accent="from-chili to-lotus" label={tx('Sales', 'ยอดขาย')} value={<CountUp value={s.sales} format={baht} />} sub={tx(`${s.bills} paid bills`, `${s.bills} บิลที่ชำระ`)} big />
+            <Stat i={1} icon={Receipt} accent="from-saffron to-chili" label={tx('Orders', 'ออเดอร์')} value={<CountUp value={s.orders} />} sub={tx('sent to kitchen', 'ส่งเข้าครัว')} />
+            <Stat i={2} icon={UtensilsCrossed} accent="from-turmeric to-saffron" label={tx('Avg bill', 'ยอดเฉลี่ยต่อบิล')} value={<CountUp value={s.avgOrderValue} format={baht} />} sub={tx('before tips', 'ไม่รวมทิป')} />
+            <Stat i={3} icon={Timer} accent="from-teal to-leaf" label={tx('Avg prep time', 'เวลาเตรียมเฉลี่ย')} value={s.avgPrepMin == null ? '—' : <><CountUp value={s.avgPrepMin} format={(n) => n.toFixed(1)} /> {tx('min', 'นาที')}</>} sub={tx('order → ready', 'สั่ง → พร้อม')} />
+            <Stat i={4} icon={Heart} accent="from-lotus to-plum" label={tx('Tips', 'ทิป')} value={<CountUp value={s.tips} format={baht} />} sub={tx(`${baht(s.discounts)} in rewards`, `ส่วนลดรางวัล ${baht(s.discounts)}`)} />
+            <Stat i={5} icon={Star} accent="from-mango to-turmeric" label={tx('Rating', 'คะแนนรีวิว')} value={s.rating.avg == null ? '—' : <><CountUp value={s.rating.avg} format={(n) => n.toFixed(1)} /> ★</>} sub={tx(`${s.rating.count} reviews`, `${s.rating.count} รีวิว`)} />
           </div>
 
           <section className="card p-4 sm:p-5">
@@ -202,19 +206,19 @@ function Overview({ range, setRange }: { range: 'today' | '7d'; setRange: (r: 't
   );
 }
 
-function LivePill({ icon, label, value, alert = false }: { icon: string; label: string; value: ReactNode; alert?: boolean }) {
+function LivePill({ icon: I, label, value, alert = false }: { icon: LucideIcon; label: string; value: ReactNode; alert?: boolean }) {
   return (
     <span className={cx('inline-flex items-center gap-2 rounded-full px-3 py-1.5', alert ? 'bg-chili/10 text-chili-deep ring-1 ring-chili/40' : 'bg-paper ring-1 ring-line')}>
-      <span aria-hidden>{icon}</span>{label} <b className="tabular text-ink">{value}</b>
+      <I className="size-4" aria-hidden />{label} <b className="tabular text-ink">{value}</b>
     </span>
   );
 }
 
-function Stat({ label, value, sub, big = false, icon, accent, i }: { label: string; value: ReactNode; sub?: string; big?: boolean; icon: string; accent: string; i: number }) {
+function Stat({ label, value, sub, big = false, icon: I, accent, i }: { label: string; value: ReactNode; sub?: string; big?: boolean; icon: LucideIcon; accent: string; i: number }) {
   return (
     <div style={{ ['--i' as string]: i }} className={cx('card lift relative overflow-hidden p-4', big && 'col-span-2 md:col-span-1')}>
       <span className={cx('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', accent)} />
-      <span className={cx('absolute top-3.5 right-3.5 grid size-9 place-items-center rounded-xl bg-gradient-to-br text-lg shadow-[0_6px_14px_-6px_rgba(42,26,18,.5)]', accent)} aria-hidden>{icon}</span>
+      <span className={cx('absolute top-3.5 right-3.5 grid size-9 place-items-center rounded-xl bg-gradient-to-br text-white shadow-[0_6px_14px_-6px_rgba(42,26,18,.5)]', accent)} aria-hidden><I className="size-[1.1rem]" strokeWidth={2.25} /></span>
       <p className="text-xs font-semibold text-muted">{label}</p>
       <p className="mt-1 font-display text-[1.7rem] leading-tight font-semibold tabular">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
@@ -369,7 +373,7 @@ function MenuManager() {
   const match = (i: MenuItem) => !needle || `${i.name.en} ${i.name.th}`.toLowerCase().includes(needle);
   const groups: { id: string; title: string; items: MenuItem[] }[] = [
     ...categories.map((c) => ({ id: c.id, title: `${c.emoji} ${L(c.name)}`, items: items.filter((i) => i.kind === 'item' && i.categoryId === c.id && match(i)) })),
-    { id: 'combos', title: `🎁 ${tx('Combo deals', 'เซ็ตคอมโบ')}`, items: items.filter((i) => i.kind === 'combo' && match(i)) },
+    { id: 'combos', title: tx('Combo deals', 'เซ็ตคอมโบ'), items: items.filter((i) => i.kind === 'combo' && match(i)) },
   ].filter((g) => g.items.length);
   const soldOut = items.filter((i) => !i.available).length;
 
@@ -383,9 +387,9 @@ function MenuManager() {
           <button className="btn btn-primary shrink-0 py-2.5" onClick={() => setEditing('new')}>＋ {tx('Add item', 'เพิ่มเมนู')}</button>
         </div>
       </div>
-      <p className="rounded-2xl bg-leaf-soft px-4 py-2.5 text-sm text-leaf">💡 {tx('Toggles go live instantly: open a table in another tab and flip “Available” to see the dish sell out.', 'การเปลี่ยนแปลงมีผลทันที: เปิดหน้าโต๊ะในอีกแท็บแล้วลองปิด “มีขาย” เพื่อดูเมนูหมด')}</p>
+      <p className="flex items-start gap-2 rounded-2xl bg-leaf-soft px-4 py-2.5 text-sm text-leaf"><Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden />{tx('Toggles go live instantly: open a table in another tab and flip “Available” to see the dish sell out.', 'การเปลี่ยนแปลงมีผลทันที: เปิดหน้าโต๊ะในอีกแท็บแล้วลองปิด “มีขาย” เพื่อดูเมนูหมด')}</p>
 
-      {!groups.length && <Empty icon="🔍" title={tx('No dishes match', 'ไม่พบเมนู')} />}
+      {!groups.length && <Empty icon={<Search />} title={tx('No dishes match', 'ไม่พบเมนู')} />}
       {groups.map((g) => (
         <section key={g.id}>
           <h2 className="mb-2 text-xs font-bold tracking-[0.18em] text-muted uppercase">{g.title}</h2>
@@ -394,13 +398,13 @@ function MenuManager() {
               <li key={i.id} className={cx('flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap', !i.available && 'bg-sand/40')}>
                 <FoodArt item={i} size="sm" className={cx('size-12 rounded-xl', !i.available && 'grayscale')} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{L(i.name)} <Spicy level={i.spicy} />{i.veg && <span className="ml-1 text-xs text-leaf">🌱</span>}{i.hidden && <span className="ml-1.5 rounded-full bg-ink/10 px-2 text-[0.68rem] font-bold text-cocoa">{tx('hidden', 'ซ่อน')}</span>}</p>
+                  <p className="truncate font-bold">{L(i.name)} <Spicy level={i.spicy} />{i.veg && <Leaf className="ml-1 inline size-3.5 align-[-0.1em] text-leaf" aria-label="Vegetarian" />}{i.hidden && <span className="ml-1.5 rounded-full bg-ink/10 px-2 text-[0.68rem] font-bold text-cocoa">{tx('hidden', 'ซ่อน')}</span>}</p>
                   <p className="text-xs text-muted">{baht(i.price)} · {i.prepMin} {tx('min', 'นาที')}{i.options.length > 0 && ` · ${i.options.length} ${tx('option groups', 'กลุ่มตัวเลือก')}`}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Toggle on={i.available} disabled={busy === i.id} label={i.available ? tx('Available', 'มีขาย') : tx('Sold out', 'หมด')}
                     onChange={(v) => patch(i, { available: v }, `${L(i.name)}: ${v ? tx('available', 'มีขาย') : tx('sold out', 'หมด')}`)} />
-                  <button className="rounded-full bg-sand px-3 py-2 text-xs font-bold text-cocoa" onClick={() => setEditing(i)}>✎ {tx('Edit', 'แก้ไข')}</button>
+                  <button className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-2 text-xs font-bold text-cocoa" onClick={() => setEditing(i)}><Pencil className="size-3.5" aria-hidden />{tx('Edit', 'แก้ไข')}</button>
                 </div>
               </li>
             ))}
@@ -419,7 +423,7 @@ function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: 
   return (
     <button role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)}
       className={cx('flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs font-bold transition', on ? 'bg-leaf text-white' : 'bg-chili/15 text-chili-deep')}>
-      <span className={cx('grid size-6 place-items-center rounded-full bg-white text-[0.7rem] shadow transition', on ? 'text-leaf' : 'text-chili')}>{on ? '✓' : '✕'}</span>
+      <span className={cx('grid size-6 place-items-center rounded-full bg-white text-[0.7rem] shadow transition', on ? 'text-leaf' : 'text-chili')}>{on ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : <X className="size-3.5" strokeWidth={3} aria-hidden />}</span>
       <span className="w-14 text-left">{label}</span>
     </button>
   );
@@ -492,7 +496,7 @@ function ItemForm({ item, categories, onDone }: { item: MenuItem | null; categor
         )}
         <div className={field}>{tx('Spice level', 'ระดับความเผ็ด')}
           <div className="mt-1 flex gap-1.5">
-            {[0, 1, 2, 3].map((n) => <button type="button" key={n} className="chip" aria-pressed={f.spicy === n} onClick={() => set('spicy', n)}>{n ? '🌶️'.repeat(n) : tx('None', 'ไม่เผ็ด')}</button>)}
+            {[0, 1, 2, 3].map((n) => <button type="button" key={n} className="chip" aria-pressed={f.spicy === n} onClick={() => set('spicy', n)}>{n ? <Spicy level={n} /> : tx('None', 'ไม่เผ็ด')}</button>)}
           </div>
         </div>
       </div>
@@ -507,9 +511,9 @@ function ItemForm({ item, categories, onDone }: { item: MenuItem | null; categor
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="chip" aria-pressed={f.veg} onClick={() => set('veg', !f.veg)}>🌱 {tx('Vegetarian', 'มังสวิรัติ')}</button>
-        <button type="button" className="chip" aria-pressed={f.popular} onClick={() => set('popular', !f.popular)}>⭐ {tx('Popular', 'ยอดนิยม')}</button>
-        <button type="button" className="chip" aria-pressed={f.hidden} onClick={() => set('hidden', !f.hidden)}>🙈 {tx('Hide from menu', 'ซ่อนจากเมนู')}</button>
+        <button type="button" className="chip" aria-pressed={f.veg} onClick={() => set('veg', !f.veg)}><Leaf className="size-4" aria-hidden />{tx('Vegetarian', 'มังสวิรัติ')}</button>
+        <button type="button" className="chip" aria-pressed={f.popular} onClick={() => set('popular', !f.popular)}><Star className="size-4" aria-hidden />{tx('Popular', 'ยอดนิยม')}</button>
+        <button type="button" className="chip" aria-pressed={f.hidden} onClick={() => set('hidden', !f.hidden)}>{f.hidden ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}{tx('Hide from menu', 'ซ่อนจากเมนู')}</button>
       </div>
       {item && item.options.length > 0 && <p className="text-xs text-muted">{tx('Option groups (spice, size, add-ons) are kept as they are.', 'กลุ่มตัวเลือก (ความเผ็ด ขนาด ท็อปปิ้ง) จะคงเดิม')}</p>}
       <div className="flex gap-2 pt-1">
@@ -536,7 +540,7 @@ function QrCodes() {
           <h1 className="font-display text-3xl font-semibold">{tx('Table QR codes', 'QR โค้ดประจำโต๊ะ')}</h1>
           <p className="text-sm text-muted">{tx('Each code opens that table’s live menu. Print, cut out and place on the table.', 'แต่ละโค้ดเปิดเมนูของโต๊ะนั้น พิมพ์ ตัด แล้ววางบนโต๊ะ')}</p>
         </div>
-        <button className="btn btn-primary ml-auto" onClick={() => window.print()}>🖨️ {tx('Print all', 'พิมพ์ทั้งหมด')}</button>
+        <button className="btn btn-primary ml-auto" onClick={() => window.print()}><Printer className="size-4" aria-hidden />{tx('Print all', 'พิมพ์ทั้งหมด')}</button>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 print:grid-cols-3 print:gap-3">
         {TABLE_IDS.map((id) => {
@@ -551,7 +555,7 @@ function QrCodes() {
               <p className="mt-1 text-[0.65rem] break-all text-muted">{url.replace(/^https?:\/\//, '')}</p>
               <div className="no-print mt-3 flex w-full items-center justify-between gap-2 border-t border-line pt-3 text-xs">
                 <span className="text-muted">{t?.since ? ago(t.since, now, lang) : tx('Empty', 'ว่าง')}</span>
-                <a href={url} target="_blank" rel="noreferrer" className="font-bold text-chili">↗ {tx('Open', 'เปิด')}</a>
+                <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-chili">{tx('Open', 'เปิด')}<ArrowUpRight className="size-3.5" aria-hidden /></a>
               </div>
             </div>
           );

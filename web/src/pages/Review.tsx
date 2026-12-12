@@ -5,6 +5,7 @@ import { endpoints } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { cx } from '../lib/format';
 import { LangToggle, Logo, Spinner, useToast } from '../components/ui';
+import { HeartHandshake, Star } from 'lucide-react';
 
 /** Mock review page — stands in for a Google/TripAdvisor review link. Reviews go to the owner dashboard. */
 export default function Review() {
@@ -36,7 +37,7 @@ export default function Review() {
           <Logo size={52} className="mx-auto" />
           {done ? (
             <div className="py-6 animate-pop">
-              <p className="text-5xl">🙏</p>
+              <HeartHandshake className="mx-auto size-14 text-chili" aria-hidden />
               <h1 className="mt-3 font-display text-2xl font-semibold">{t('review.thanks')}</h1>
               {q.data && <Link to={`/t/${q.data.session.tableId}`} className="btn btn-ghost mt-5">{t('common.back')}</Link>}
             </div>
@@ -48,7 +49,7 @@ export default function Review() {
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} role="radio" aria-checked={rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`}
                     onMouseEnter={() => setHover(n)} onClick={() => setRating(n)}
-                    className={cx('text-5xl transition hover:scale-110', (hover || rating) >= n ? '' : 'opacity-25 grayscale')}>⭐</button>
+                    className="transition hover:scale-110"><Star className={cx('size-11', (hover || rating) >= n ? 'fill-saffron text-saffron-deep' : 'text-line')} strokeWidth={1.75} aria-hidden /></button>
                 ))}
               </div>
               <div className="flex flex-wrap justify-center gap-2">

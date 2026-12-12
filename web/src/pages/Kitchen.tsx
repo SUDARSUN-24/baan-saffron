@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bell, BellOff, Check, ChefHat, CircleDot, ConciergeBell, CornerDownRight, Flame, Hand, Lock, StickyNote, Undo2, Zap } from 'lucide-react';
 import { KITCHEN_LATE_MIN, KITCHEN_WARN_MIN } from '../../../shared/config';
 import type { ItemStatus, KitchenOrder } from '../lib/types-extra';
 import { endpoints } from '../lib/api';
@@ -17,6 +18,25 @@ export default function Kitchen() {
 }
 
 type Sort = 'oldest' | 'priority';
+type Lane = 'received' | 'preparing' | 'ready';
+type KitchenData = { orders: KitchenOrder[]; now: number };
+
+/** Same rule as the API's syncOrderStatus, so a ticket can move the moment it is tapped. */
+function rollUp(items: KitchenOrder['items']): ItemStatus {
+  const st = items.filter((i) => i.status !== 'cancelled').map((i) => i.status);
+  if (!st.length) return 'received';
+  if (st.every((s) => s === 'served')) return 'served';
+  if (st.every((s) => s === 'ready' || s === 'served')) return 'ready';
+  if (st.some((s) => s !== 'received')) return 'preparing';
+  return 'received';
+}
+
+export interface KitchenActions {
+  setOrder: (o: KitchenOrder, status: Lane) => void;
+  setItem: (o: KitchenOrder, itemId: string, status: Lane) => void;
+  toggleRush: (o: KitchenOrder) => void;
+  busy: Set<string>;
+}
 
 function KitchenScreen() {
   const { t } = useLang();
@@ -45,15 +65,45 @@ function KitchenScreen() {
       if (added.length) {
         if (sound) chimeOrder();
         setFresh(new Set(added));
-        setTimeout(() => setFresh(new Set()), 6000);
+        const id = setTimeout(() => setFresh(new Set()), 6000);
+        seen.current = ids;
+        return () => clearTimeout(id);
       }
     }
     seen.current = ids;
   }, [q.data, sound]);
 
-  const act = async (fn: () => Promise<unknown>) => {
-    try { await fn(); await qc.invalidateQueries({ queryKey: ['kitchen'] }); }
-    catch (e) { if (!onAuthError(e)) toast(e instanceof Error ? e.message : 'Error', 'error'); }
+  /**
+   * A tap changes the board straight away, then tells the API; if the API says no, the board is put back.
+   * While an order's request is in flight its order buttons are locked, so a double tap cannot send two changes.
+   */
+  const [busy, setBusy] = useState<Set<string>>(new Set());
+  const run = async (orderId: string, change: (o: KitchenOrder) => KitchenOrder, call: () => Promise<unknown>) => {
+    await qc.cancelQueries({ queryKey: ['kitchen'] });
+    const before = qc.getQueryData<KitchenData>(['kitchen']);
+    qc.setQueryData<KitchenData>(['kitchen'], (d) => d && { ...d, orders: d.orders.map((o) => (o.id === orderId ? change(o) : o)) });
+    setBusy((b) => new Set(b).add(orderId));
+    try {
+      await call();
+    } catch (e) {
+      if (before) qc.setQueryData(['kitchen'], before);
+      if (!onAuthError(e)) toast(e instanceof Error ? e.message : 'Error', 'error');
+    } finally {
+      setBusy((b) => { const n = new Set(b); n.delete(orderId); return n; });
+      void qc.invalidateQueries({ queryKey: ['kitchen'] });
+    }
+  };
+  const restamp = (o: KitchenOrder, items: KitchenOrder['items']): KitchenOrder => {
+    const status = rollUp(items);
+    return { ...o, items, status, readyAt: status === 'ready' ? (o.readyAt ?? serverNow) : null };
+  };
+  const actions: KitchenActions = {
+    busy,
+    setOrder: (o, status) => void run(o.id, (x) => restamp(x, x.items.map((i) => (i.status === 'served' || i.status === 'cancelled' ? i : { ...i, status }))),
+      () => endpoints.kitchenOrder(pin, o.id, { status })),
+    setItem: (o, itemId, status) => void run(o.id, (x) => restamp(x, x.items.map((i) => (i.id === itemId ? { ...i, status } : i))),
+      () => endpoints.kitchenItem(pin, itemId, status)),
+    toggleRush: (o) => void run(o.id, (x) => ({ ...x, rush: !x.rush }), () => endpoints.kitchenOrder(pin, o.id, { rush: !o.rush })),
   };
 
   const orders = useMemo(() => {
@@ -89,11 +139,11 @@ function KitchenScreen() {
             ))}
           </div>
           <button onClick={() => { if (!sound && unlockSound()) chimeOrder(); setSound((s) => !s); }} aria-pressed={sound}
-            className={cx('rounded-full px-3 py-1.5 text-xs font-bold', sound ? 'bg-ok text-kds-bg' : 'bg-kds-line text-kds-dim')}>
-            {sound ? '🔔' : '🔕'} {t('kds.sound')}
+            className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold', sound ? 'bg-ok text-kds-bg' : 'bg-kds-line text-kds-dim')}>
+            {sound ? <Bell className="size-3.5" aria-hidden /> : <BellOff className="size-3.5" aria-hidden />} {t('kds.sound')}
           </button>
           <LangToggle dark />
-          <button onClick={lock} className="rounded-full bg-kds-line px-3 py-1.5 text-xs font-bold text-kds-dim">🔒 {t('pin.lock')}</button>
+          <button onClick={lock} className="inline-flex items-center gap-1.5 rounded-full bg-kds-line px-3 py-1.5 text-xs font-bold text-kds-dim"><Lock className="size-3.5" aria-hidden /> {t('pin.lock')}</button>
         </div>
       </header>
 
@@ -102,7 +152,7 @@ function KitchenScreen() {
         <span><span className="inline-block size-2.5 rounded-sm bg-ok" /> &lt; {KITCHEN_WARN_MIN} {t('common.min')}</span>
         <span><span className="inline-block size-2.5 rounded-sm bg-warn" /> {KITCHEN_WARN_MIN}–{KITCHEN_LATE_MIN} {t('common.min')}</span>
         <span><span className="inline-block size-2.5 rounded-sm bg-late" /> &gt; {KITCHEN_LATE_MIN} {t('common.min')}</span>
-        <span className="ml-auto">👆 {t('kds.tapItem')}</span>
+        <span className="ml-auto inline-flex items-center gap-1.5"><Hand className="size-3.5" aria-hidden /> {t('kds.tapItem')}</span>
       </div>
 
       {q.isLoading ? (
@@ -116,10 +166,10 @@ function KitchenScreen() {
                 <span className="rounded-md bg-kds-card px-2 py-0.5 text-kds-text tabular">{col.items.length}</span>
               </h2>
               <div className="space-y-4">
-                {col.items.map((o) => <Ticket key={o.id} o={o} now={serverNow} fresh={fresh.has(o.id)} act={act} pin={pin} />)}
+                {col.items.map((o) => <Ticket key={o.id} o={o} now={serverNow} fresh={fresh.has(o.id)} actions={actions} />)}
                 {!col.items.length && (
                   <div className="rounded-2xl border-2 border-dashed border-kds-line px-4 py-10 text-center text-kds-dim">
-                    {col.id === 'received' ? <><p className="text-3xl">🍳</p><p className="mt-2 font-bold">{t('kds.empty')}</p><p className="text-xs">{t('kds.emptySub')}</p></> : '—'}
+                    {col.id === 'received' ? <><ChefHat className="mx-auto size-8 text-sky-300" aria-hidden /><p className="mt-2 font-bold">{t('kds.empty')}</p><p className="text-xs">{t('kds.emptySub')}</p></> : '—'}
                   </div>
                 )}
               </div>
@@ -132,10 +182,9 @@ function KitchenScreen() {
   );
 }
 
-const NEXT: Record<string, ItemStatus> = { received: 'preparing', preparing: 'ready', ready: 'preparing' };
-
-function Ticket({ o, now, fresh, act, pin }: { o: KitchenOrder; now: number; fresh: boolean; act: (fn: () => Promise<unknown>) => Promise<void>; pin: string }) {
+function Ticket({ o, now, fresh, actions }: { o: KitchenOrder; now: number; fresh: boolean; actions: KitchenActions }) {
   const { t, L, lang } = useLang();
+  const locked = actions.busy.has(o.id);
   const age = now - o.createdAt;
   const mins = age / 60000;
   const level = o.status === 'ready' ? 'ready' : mins >= KITCHEN_LATE_MIN ? 'late' : mins >= KITCHEN_WARN_MIN ? 'warn' : 'ok';
@@ -149,7 +198,7 @@ function Ticket({ o, now, fresh, act, pin }: { o: KitchenOrder; now: number; fre
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold">#{o.number} <span className="text-sm font-semibold text-kds-dim">· {clock(o.createdAt)}</span></p>
           <div className="mt-1 flex flex-wrap gap-1.5">
-            {o.rush && <span className="rounded-md bg-late px-2 py-0.5 text-xs font-black text-kds-bg uppercase">⚡ {t('kds.rush')}</span>}
+            {o.rush && <span className="inline-flex items-center gap-1 rounded-md bg-late px-2 py-0.5 text-xs font-black text-kds-bg uppercase"><Zap className="size-3" aria-hidden />{t('kds.rush')}</span>}
             {o.large && <span className="rounded-md bg-sky-400 px-2 py-0.5 text-xs font-black text-kds-bg uppercase">{t('kds.large')}</span>}
             {o.vip && <span className="rounded-md bg-turmeric px-2 py-0.5 text-xs font-black text-kds-bg uppercase">★ {t('kds.vip')}</span>}
           </div>
@@ -158,37 +207,38 @@ function Ticket({ o, now, fresh, act, pin }: { o: KitchenOrder; now: number; fre
           {elapsed(o.status === 'ready' && o.readyAt ? o.readyAt - o.createdAt : age)}
         </div>
       </header>
-      {o.note && <p className="border-b border-kds-line bg-warn/10 px-3 py-2 text-sm font-semibold text-warn">📝 {o.note}</p>}
+      {o.note && <p className="flex items-start gap-2 border-b border-kds-line bg-warn/10 px-3 py-2 text-sm font-semibold text-warn"><StickyNote className="mt-0.5 size-4 shrink-0" aria-hidden />{o.note}</p>}
       <ul className="divide-y divide-kds-line">
         {o.items.map((i) => (
           <li key={i.id}>
-            <button disabled={o.status === 'ready'} onClick={() => act(() => endpoints.kitchenItem(pin, i.id, NEXT[i.status] ?? 'preparing'))}
-              className={cx('flex w-full items-start gap-3 px-3 py-2.5 text-left transition hover:bg-kds-line/50 disabled:hover:bg-transparent', i.status === 'ready' && 'opacity-80')}>
+            {/* One tap marks the dish ready; tapping a ready dish puts it back to cooking */}
+            <button aria-pressed={i.status === 'ready'} onClick={() => actions.setItem(o, i.id, i.status === 'ready' ? 'preparing' : 'ready')}
+              className={cx('flex w-full items-start gap-3 px-3 py-2.5 text-left transition hover:bg-kds-line/50 active:bg-kds-line', i.status === 'ready' && 'opacity-80')}>
               <span className="grid min-w-9 place-items-center rounded-lg bg-kds-line py-1 text-lg font-black tabular">{i.qty}</span>
               <span className="min-w-0 flex-1">
                 <span className={cx('block text-lg leading-tight font-bold', i.status === 'ready' && 'line-through')}>{L(i.name)}</span>
                 {lang === 'en' && <span className="block text-xs text-kds-dim">{i.name.th}</span>}
                 {i.options.length > 0 && <span className="mt-0.5 block text-sm font-semibold text-orange-300">{i.options.map((x) => L(x.name)).join(' · ')}</span>}
-                {i.combo.length > 0 && <span className="mt-0.5 block text-xs text-kds-dim">↳ {i.combo.map((c) => L(c)).join(', ')}</span>}
+                {i.combo.length > 0 && <span className="mt-0.5 flex items-start gap-1 text-xs text-kds-dim"><CornerDownRight className="mt-px size-3 shrink-0" aria-hidden />{i.combo.map((c) => L(c)).join(', ')}</span>}
                 {i.note && <span className="mt-0.5 block text-sm font-bold text-warn">“{i.note}”</span>}
               </span>
-              <span className={cx('mt-1 shrink-0 rounded-md px-2 py-0.5 text-[0.7rem] font-black uppercase',
+              <span className={cx('mt-1 inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[0.7rem] font-black uppercase',
                 i.status === 'ready' ? 'bg-ok/20 text-ok' : i.status === 'preparing' ? 'bg-orange-400/20 text-orange-300' : 'bg-sky-400/20 text-sky-300')}>
-                {i.status === 'ready' ? '✓' : i.status === 'preparing' ? '🔥' : '•'} {t(`status.${i.status}` as 'status.ready')}
+                {i.status === 'ready' ? <Check className="size-3" strokeWidth={3} aria-hidden /> : i.status === 'preparing' ? <Flame className="size-3" aria-hidden /> : <CircleDot className="size-3" aria-hidden />} {t(`status.${i.status}` as 'status.ready')}
               </span>
             </button>
           </li>
         ))}
       </ul>
       <footer className="flex gap-2 border-t border-kds-line p-3">
-        <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { rush: !o.rush }))}
-          className={cx('rounded-xl px-3 py-3 text-sm font-bold', o.rush ? 'bg-late text-kds-bg' : 'bg-kds-line text-kds-dim')} aria-pressed={o.rush}>⚡ {t('kds.rush')}</button>
-        {o.status === 'received' && <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'preparing' }))} className="flex-1 rounded-xl bg-orange-400 py-3 text-base font-black text-kds-bg">🔥 {t('kds.start')}</button>}
-        {o.status === 'preparing' && <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'ready' }))} className="flex-1 rounded-xl bg-ok py-3 text-base font-black text-kds-bg">✓ {t('kds.done')}</button>}
+        <button disabled={locked} onClick={() => actions.toggleRush(o)}
+          className={cx('inline-flex items-center gap-1.5 rounded-xl px-3 py-3 text-sm font-bold active:scale-95', o.rush ? 'bg-late text-kds-bg' : 'bg-kds-line text-kds-dim')} aria-pressed={o.rush}><Zap className="size-4" aria-hidden />{t('kds.rush')}</button>
+        {o.status === 'received' && <button disabled={locked} onClick={() => actions.setOrder(o, 'preparing')} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-orange-400 py-3 text-base font-black text-kds-bg active:scale-[.98]"><Flame className="size-5" aria-hidden />{t('kds.start')}</button>}
+        {o.status === 'preparing' && <button disabled={locked} onClick={() => actions.setOrder(o, 'ready')} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ok py-3 text-base font-black text-kds-bg active:scale-[.98]"><Check className="size-5" strokeWidth={3} aria-hidden />{t('kds.done')}</button>}
         {o.status === 'ready' && (
           <>
-            <span className="flex flex-1 items-center justify-center rounded-xl bg-kds-line text-sm font-bold text-ok">🛎️ {t('kds.waitingPickup')}</span>
-            <button onClick={() => act(() => endpoints.kitchenOrder(pin, o.id, { status: 'preparing' }))} className="rounded-xl bg-kds-line px-3 text-xs font-bold text-kds-dim">↶ {t('kds.undo')}</button>
+            <span className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-kds-line text-sm font-bold text-ok"><ConciergeBell className="size-4" aria-hidden />{t('kds.waitingPickup')}</span>
+            <button disabled={locked} onClick={() => actions.setOrder(o, 'preparing')} className="inline-flex items-center gap-1.5 rounded-xl bg-kds-line px-3 text-xs font-bold text-kds-dim active:scale-95"><Undo2 className="size-3.5" aria-hidden />{t('kds.undo')}</button>
           </>
         )}
       </footer>

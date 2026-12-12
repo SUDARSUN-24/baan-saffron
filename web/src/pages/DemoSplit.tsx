@@ -7,11 +7,12 @@ import { useLive } from '../lib/realtime';
 import { clock, cx } from '../lib/format';
 import { savePin } from '../components/PinGate';
 import { LangToggle, LiveBadge, Logo } from '../components/ui';
+import { Armchair, Dot, RotateCcw, BarChart3, BookOpen, Check, CircleCheck, ConciergeBell, CreditCard, Flame, Footprints, Gift, PartyPopper, Receipt, RotateCw, ShoppingBag, Smartphone, Sparkles, Star, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 
 type Screen = 'kitchen' | 'staff' | 'admin';
 type Pane = 'guest' | Screen;
 type Tx = (en: string, th: string) => string;
-type Step = { icon: string; title: string; body: string; screen: Screen; pane: Pane };
+type Step = { icon: LucideIcon; title: string; body: string; screen: Screen; pane: Pane };
 
 /**
  * Presenter view: a guided tour with the guest's phone and one staff screen side by side.
@@ -33,12 +34,12 @@ export default function DemoSplit() {
   savePin('admin', DEMO_PINS.admin);
 
   const steps: Step[] = [
-    { icon: '🛒', title: tx('Order on the phone', 'สั่งอาหารในมือถือ'), body: tx('Tap a dish, pick a spice level, then View cart → Send to kitchen.', 'แตะเมนู เลือกระดับเผ็ด แล้วกด ดูตะกร้า → ส่งเข้าครัว'), screen: 'kitchen', pane: 'guest' },
-    { icon: '🔥', title: tx('Cook it', 'ปรุงอาหาร'), body: tx('The ticket lands under New on the kitchen screen. Tap Start, then Ready, and watch the phone’s tracker move.', 'ตั๋วขึ้นช่อง ใหม่ ที่จอครัว กด เริ่มทำ แล้ว พร้อม ดูสถานะในมือถือเปลี่ยนตาม'), screen: 'kitchen', pane: 'kitchen' },
-    { icon: '🛎️', title: tx('Serve it', 'เสิร์ฟ'), body: tx('On the waiter floor, tap Mark served. Then press Call a waiter on the phone and see it pop up here.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว แล้วลองกด เรียกพนักงาน ในมือถือ'), screen: 'staff', pane: 'staff' },
-    { icon: '🎡', title: tx('Play while waiting', 'เล่นระหว่างรอ'), body: tx('On the phone, open While you wait and spin the wheel. The prize comes off the bill.', 'ในมือถือเปิด ระหว่างรอ แล้วหมุนวงล้อ รางวัลจะหักจากบิล'), screen: 'staff', pane: 'guest' },
-    { icon: '💳', title: tx('Split & pay', 'แยกบิลและจ่าย'), body: tx('Open Bill, add a tip, split it, then pay by mock PromptPay or card 4242 4242 4242 4242.', 'เปิด บิล ใส่ทิป แยกบิล แล้วจ่ายด้วยพร้อมเพย์จำลองหรือบัตร 4242 4242 4242 4242'), screen: 'staff', pane: 'guest' },
-    { icon: '📊', title: tx('See the numbers', 'ดูตัวเลข'), body: tx('The owner dashboard already shows the sale. Try Menu → mark a dish Sold out and watch the phone.', 'แดชบอร์ดแสดงยอดขายแล้ว ลอง เมนู → ตั้งเป็นหมด แล้วดูในมือถือ'), screen: 'admin', pane: 'admin' },
+    { icon: ShoppingBag, title: tx('Order on the phone', 'สั่งอาหารในมือถือ'), body: tx('Tap a dish, pick a spice level, then View cart → Send to kitchen.', 'แตะเมนู เลือกระดับเผ็ด แล้วกด ดูตะกร้า → ส่งเข้าครัว'), screen: 'kitchen', pane: 'guest' },
+    { icon: Flame, title: tx('Cook it', 'ปรุงอาหาร'), body: tx('The ticket lands under New on the kitchen screen. Tap Start, then Ready, and watch the phone’s tracker move.', 'ตั๋วขึ้นช่อง ใหม่ ที่จอครัว กด เริ่มทำ แล้ว พร้อม ดูสถานะในมือถือเปลี่ยนตาม'), screen: 'kitchen', pane: 'kitchen' },
+    { icon: ConciergeBell, title: tx('Serve it', 'เสิร์ฟ'), body: tx('On the waiter floor, tap Mark served. Then press Call a waiter on the phone and see it pop up here.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว แล้วลองกด เรียกพนักงาน ในมือถือ'), screen: 'staff', pane: 'staff' },
+    { icon: RotateCw, title: tx('Play while waiting', 'เล่นระหว่างรอ'), body: tx('On the phone, open While you wait and spin the wheel. The prize comes off the bill.', 'ในมือถือเปิด ระหว่างรอ แล้วหมุนวงล้อ รางวัลจะหักจากบิล'), screen: 'staff', pane: 'guest' },
+    { icon: CreditCard, title: tx('Split & pay', 'แยกบิลและจ่าย'), body: tx('Open Bill, add a tip, split it, then pay by mock PromptPay or card 4242 4242 4242 4242.', 'เปิด บิล ใส่ทิป แยกบิล แล้วจ่ายด้วยพร้อมเพย์จำลองหรือบัตร 4242 4242 4242 4242'), screen: 'staff', pane: 'guest' },
+    { icon: BarChart3, title: tx('See the numbers', 'ดูตัวเลข'), body: tx('The owner dashboard already shows the sale. Try Menu → mark a dish Sold out and watch the phone.', 'แดชบอร์ดแสดงยอดขายแล้ว ลอง เมนู → ตั้งเป็นหมด แล้วดูในมือถือ'), screen: 'admin', pane: 'admin' },
   ];
 
   const showScreen = (s: Screen) => {
@@ -53,7 +54,7 @@ export default function DemoSplit() {
   };
 
   const screenName: Record<Screen, string> = { kitchen: tx('Kitchen', 'ครัว'), staff: tx('Waiter', 'พนักงาน'), admin: tx('Owner', 'เจ้าของ') };
-  const screenIcon: Record<Screen, string> = { kitchen: '🔥', staff: '🛎️', admin: '📊' };
+  const screenIcon: Record<Screen, LucideIcon> = { kitchen: Flame, staff: ConciergeBell, admin: BarChart3 };
   const screens: Screen[] = ['kitchen', 'staff', 'admin'];
 
   return (
@@ -86,7 +87,7 @@ export default function DemoSplit() {
         {(['guest', ...screens] as Pane[]).map((p) => (
           <button key={p} role="tab" aria-selected={mobilePane === p} onClick={() => { setMobilePane(p); if (p !== 'guest') showScreen(p); }}
             className={cx('flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold transition', mobilePane === p ? 'bg-cream text-ink' : 'text-cream/65 hover:bg-white/10')}>
-            {p === 'guest' ? `📱 ${tx('Guest', 'ลูกค้า')}` : `${screenIcon[p]} ${screenName[p]}`}
+            {(() => { const I = p === 'guest' ? Smartphone : screenIcon[p]; return <I className="size-4" aria-hidden />; })()}{p === 'guest' ? tx('Guest', 'ลูกค้า') : screenName[p]}
           </button>
         ))}
       </div>
@@ -101,7 +102,7 @@ export default function DemoSplit() {
         <div className="shrink-0 lg:hidden"><CompactStep steps={steps} step={step} go={go} tx={tx} /></div>
 
         <section className={cx('min-h-0 flex-1 flex-col items-center lg:flex lg:flex-none', mobilePane === 'guest' ? 'flex' : 'hidden')} aria-label={tx('Guest phone', 'มือถือลูกค้า')}>
-          <div className="mb-3 flex h-8 items-center"><Caption icon="📱" title={tx('Guest’s phone', 'มือถือลูกค้า')} sub={`${tx('Table', 'โต๊ะ')} ${table.slice(1)}`} /></div>
+          <div className="mb-3 flex h-8 items-center"><Caption icon={Smartphone} title={tx('Guest’s phone', 'มือถือลูกค้า')} sub={`${tx('Table', 'โต๊ะ')} ${table.slice(1)}`} /></div>
           <Phone key={table} src={`/t/${table}`} title={tx('Guest phone', 'มือถือลูกค้า')} />
         </section>
 
@@ -111,8 +112,8 @@ export default function DemoSplit() {
             <div role="tablist" className="ml-auto hidden rounded-full border border-white/10 bg-white/5 p-0.5 text-xs font-bold lg:flex">
               {screens.map((s) => (
                 <button key={s} role="tab" aria-selected={screen === s} onClick={() => showScreen(s)}
-                  className={cx('rounded-full px-3 py-1.5 transition', screen === s ? 'bg-cream text-ink shadow' : 'text-cream/65 hover:text-cream')}>
-                  {screenIcon[s]} {screenName[s]}
+                  className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition', screen === s ? 'bg-cream text-ink shadow' : 'text-cream/65 hover:text-cream')}>
+                  {(() => { const I = screenIcon[s]; return <I className="size-3.5" aria-hidden />; })()}{screenName[s]}
                 </button>
               ))}
             </div>
@@ -146,7 +147,7 @@ function Guide({ steps, step, go, tx }: { steps: Step[]; step: number; go: (i: n
                 className={cx('flex w-full gap-3 rounded-2xl p-2.5 text-left transition', active ? 'bg-white/10 ring-1 ring-saffron/50' : 'hover:bg-white/5')}>
                 <span className={cx('grid size-8 shrink-0 place-items-center rounded-full text-sm transition',
                   active ? 'bg-gradient-to-br from-saffron to-chili shadow-[0_0_16px_rgba(232,163,61,.5)]' : done ? 'bg-leaf/80 font-bold text-white' : 'bg-white/10')}>
-                  {done ? '✓' : s.icon}
+                  {done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : <s.icon className="size-4" aria-hidden />}
                 </span>
                 <span className="min-w-0 self-center">
                   <span className={cx('block text-sm font-bold', active ? 'text-cream' : 'text-cream/70')}>{s.title}</span>
@@ -169,7 +170,7 @@ function CompactStep({ steps, step, go, tx }: { steps: Step[]; step: number; go:
   const s = steps[step];
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.05] p-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-saffron to-chili text-lg">{s.icon}</span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-saffron to-chili text-white"><s.icon className="size-5" aria-hidden /></span>
       <div className="min-w-0 flex-1">
         <p className="text-[0.65rem] font-bold tracking-widest text-turmeric uppercase">{tx('Step', 'ขั้นที่')} {step + 1}/{steps.length} · {s.title}</p>
         <p className="mt-0.5 text-xs leading-snug text-cream/75">{s.body}</p>
@@ -190,25 +191,25 @@ function ActivityFeed({ table, tx }: { table: string; tx: Tx }) {
     if (['poll', 'hello', 'reconnected'].includes(e.type)) return;
     setEvents((x) => [{ ...e, key: ++n.current }, ...x].slice(0, 6));
   });
-  const text = (e: LiveEvent): [string, string] => {
+  const text = (e: LiveEvent): [LucideIcon, string] => {
     const t = e.tableId ?? '';
     switch (e.type) {
-      case 'order.created': return ['🧾', tx(`New order from ${t}`, `ออเดอร์ใหม่จาก ${t}`)];
-      case 'order.updated': return ['🔥', tx(`Kitchen updated ${t}’s order`, `ครัวอัปเดตออเดอร์ ${t}`)];
-      case 'order.served': return ['🍽️', tx(`Served at ${t}`, `เสิร์ฟที่ ${t}`)];
-      case 'call.created': return ['🛎️', tx(`${t} called a waiter`, `${t} เรียกพนักงาน`)];
-      case 'call.updated': return ['🏃', tx(`Waiter answered ${t}`, `พนักงานตอบ ${t}`)];
-      case 'reward.won': return ['🎡', tx(`${t} won a prize`, `${t} ได้รางวัล`)];
-      case 'reward.redeemed': return ['🎁', tx(`${t} used a reward`, `${t} ใช้รางวัล`)];
-      case 'bill.created': return ['💳', tx(`${t} opened the bill`, `${t} เปิดบิล`)];
-      case 'part.paid': return ['✅', tx(`A share was paid at ${t}`, `จ่ายแล้วบางส่วนที่ ${t}`)];
-      case 'bill.paid': return ['🎉', tx(`${t} paid in full`, `${t} จ่ายครบแล้ว`)];
-      case 'review.created': return ['⭐', tx('New review', 'รีวิวใหม่')];
-      case 'menu.updated': return ['📖', tx('Menu changed', 'เมนูเปลี่ยน')];
-      case 'table.opened': return ['🪑', tx(`${t} sat down`, `${t} มีลูกค้า`)];
-      case 'table.reset': return ['🧹', tx(`${t} cleared`, `${t} เคลียร์โต๊ะแล้ว`)];
-      case 'demo.reset': return ['↺', tx('Demo data reset', 'รีเซ็ตเดโม')];
-      default: return ['•', e.type];
+      case 'order.created': return [Receipt, tx(`New order from ${t}`, `ออเดอร์ใหม่จาก ${t}`)];
+      case 'order.updated': return [Flame, tx(`Kitchen updated ${t}’s order`, `ครัวอัปเดตออเดอร์ ${t}`)];
+      case 'order.served': return [UtensilsCrossed, tx(`Served at ${t}`, `เสิร์ฟที่ ${t}`)];
+      case 'call.created': return [ConciergeBell, tx(`${t} called a waiter`, `${t} เรียกพนักงาน`)];
+      case 'call.updated': return [Footprints, tx(`Waiter answered ${t}`, `พนักงานตอบ ${t}`)];
+      case 'reward.won': return [RotateCw, tx(`${t} won a prize`, `${t} ได้รางวัล`)];
+      case 'reward.redeemed': return [Gift, tx(`${t} used a reward`, `${t} ใช้รางวัล`)];
+      case 'bill.created': return [CreditCard, tx(`${t} opened the bill`, `${t} เปิดบิล`)];
+      case 'part.paid': return [CircleCheck, tx(`A share was paid at ${t}`, `จ่ายแล้วบางส่วนที่ ${t}`)];
+      case 'bill.paid': return [PartyPopper, tx(`${t} paid in full`, `${t} จ่ายครบแล้ว`)];
+      case 'review.created': return [Star, tx('New review', 'รีวิวใหม่')];
+      case 'menu.updated': return [BookOpen, tx('Menu changed', 'เมนูเปลี่ยน')];
+      case 'table.opened': return [Armchair, tx(`${t} sat down`, `${t} มีลูกค้า`)];
+      case 'table.reset': return [Sparkles, tx(`${t} cleared`, `${t} เคลียร์โต๊ะแล้ว`)];
+      case 'demo.reset': return [RotateCcw, tx('Demo data reset', 'รีเซ็ตเดโม')];
+      default: return [Dot, e.type];
     }
   };
   return (
@@ -222,10 +223,10 @@ function ActivityFeed({ table, tx }: { table: string; tx: Tx }) {
       ) : (
         <ul className="mt-3 space-y-1.5" aria-live="polite">
           {events.map((e) => {
-            const [icon, label] = text(e);
+            const [EvIcon, label] = text(e);
             return (
               <li key={e.key} className="flex items-center gap-2.5 rounded-xl bg-white/[.05] px-2.5 py-2 text-xs animate-[ticket-in_.5s_ease-out]">
-                <span aria-hidden>{icon}</span>
+                <EvIcon className="size-3.5 shrink-0 text-turmeric" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold">{label}</span>
                 <span className="shrink-0 text-cream/45 tabular">{clock(e.at, true)}</span>
               </li>
@@ -237,10 +238,10 @@ function ActivityFeed({ table, tx }: { table: string; tx: Tx }) {
   );
 }
 
-function Caption({ icon, title, sub }: { icon: string; title: string; sub: string }) {
+function Caption({ icon: I, title, sub }: { icon: LucideIcon; title: string; sub: string }) {
   return (
     <p className="flex items-center gap-2 text-sm">
-      <span className="grid size-7 place-items-center rounded-full bg-white/10 text-sm" aria-hidden>{icon}</span>
+      <span className="grid size-7 place-items-center rounded-full bg-white/10" aria-hidden><I className="size-4" /></span>
       <span className="font-bold whitespace-nowrap">{title}</span>
       <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-cream/70">{sub}</span>
     </p>

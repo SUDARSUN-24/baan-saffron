@@ -3,6 +3,7 @@ import { SPIN_PRIZES } from '../../../../shared/config';
 import { endpoints } from '../../lib/api';
 import { useLang } from '../../lib/i18n';
 import { Spinner, useToast } from '../../components/ui';
+import { PartyPopper, RotateCw } from 'lucide-react';
 
 const SEG = 360 / SPIN_PRIZES.length;
 const pt = (deg: number, r: number) => {
@@ -77,10 +78,10 @@ export function SpinWheel({ sessionId, disabled, onDone }: { sessionId: string; 
         </div>
       </div>
       {won ? (
-        <p className="mt-4 rounded-2xl bg-leaf px-5 py-3 text-center font-bold text-white animate-pop">🎉 {t('wait.youWon')}: {won}</p>
+        <p className="mt-4 rounded-2xl bg-leaf px-5 py-3 text-center font-bold text-white animate-pop"><PartyPopper className="mr-1.5 inline size-5 align-[-0.2em]" aria-hidden />{t('wait.youWon')}: {won}</p>
       ) : (
         <button className="btn btn-saffron mt-4 px-8 text-lg" disabled={disabled || spinning} onClick={spin}>
-          {spinning ? <Spinner /> : '🎡'} {t('wait.spinNow')}
+          {spinning ? <Spinner /> : <RotateCw className="size-5" aria-hidden />} {t('wait.spinNow')}
         </button>
       )}
     </div>

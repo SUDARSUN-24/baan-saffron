@@ -7,6 +7,7 @@ import { resolveOptions } from '../../../../shared/pricing';
 import { Empty, FoodArt, Sheet, Spinner, useToast } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
 import { useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Flame, ShoppingBasket } from 'lucide-react';
 
 export default function CartSheet({ open, onClose, priced }: { open: boolean; onClose: () => void; priced: PricedCartLine[] }) {
   const { t, L } = useLang();
@@ -42,7 +43,7 @@ export default function CartSheet({ open, onClose, priced }: { open: boolean; on
   return (
     <Sheet open={open} onClose={onClose} title={t('cart.title')}>
       {!priced.length ? (
-        <Empty icon="🧺" title={t('cart.empty')} sub={t('cart.emptySub')} />
+        <Empty icon={<ShoppingBasket />} title={t('cart.empty')} sub={t('cart.emptySub')} />
       ) : (
         <>
           <ul className="divide-y divide-line">
@@ -55,7 +56,7 @@ export default function CartSheet({ open, onClose, priced }: { open: boolean; on
                     <p className="font-bold leading-tight">{l.item ? L(l.item.name) : l.itemId}</p>
                     {opts.length > 0 && <p className="text-xs text-muted">{opts.map((o) => L(o.name)).join(' · ')}</p>}
                     {l.note && <p className="text-xs text-cocoa italic">“{l.note}”</p>}
-                    {l.problem && <p className="mt-1 text-xs font-bold text-chili">⚠ {t('cart.soldOut')}</p>}
+                    {l.problem && <p className="mt-1 flex items-center gap-1 text-xs font-bold text-chili"><AlertTriangle className="size-3.5" aria-hidden />{t('cart.soldOut')}</p>}
                     <div className="mt-2 flex items-center justify-between">
                       <div className="flex items-center rounded-full bg-sand">
                         <button className="grid size-8 place-items-center font-bold" aria-label="Less" onClick={() => cart.setQty(tableId, l.key, l.qty - 1)}>−</button>
@@ -82,7 +83,7 @@ export default function CartSheet({ open, onClose, priced }: { open: boolean; on
           <div className="sticky bottom-0 -mx-5 mt-4 border-t border-line bg-paper px-5 pt-4">
             <div className="mb-3 flex justify-between text-lg font-bold"><span>{t('common.subtotal')}</span><span className="tabular">{baht(total)}</span></div>
             <button className="btn btn-primary w-full py-4 text-base" disabled={busy || problems.length > 0 || view.session.status !== 'open'} onClick={send}>
-              {busy ? <><Spinner /> {t('cart.sending')}</> : <>🔥 {t('cart.send')}</>}
+              {busy ? <><Spinner /> {t('cart.sending')}</> : <><Flame className="size-5" aria-hidden />{t('cart.send')}</>}
             </button>
           </div>
         </>

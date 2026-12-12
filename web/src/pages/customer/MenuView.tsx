@@ -6,6 +6,7 @@ import { cart } from '../../lib/cart';
 import { baht, cx } from '../../lib/format';
 import { FoodArt, Sheet, Spicy, Spinner, Steam, useToast } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
+import { Gift, Leaf, Search } from 'lucide-react';
 
 export default function MenuView() {
   const { t, L, lang } = useLang();
@@ -55,13 +56,13 @@ export default function MenuView() {
           type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('menu.search')}
           className="input rounded-full !pl-11" aria-label={t('menu.search')}
         />
-        <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" aria-hidden>🔍</span>
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" aria-hidden />
       </div>
 
       <div className="no-scrollbar sticky top-[4.4rem] z-20 -mx-4 mt-3 flex gap-2 overflow-x-auto bg-cream/90 px-4 py-2.5 backdrop-blur-md">
-        <button className="chip" aria-pressed={veg} onClick={() => setVeg((v) => !v)}>🌱 {t('menu.vegOnly')}</button>
+        <button className="chip" aria-pressed={veg} onClick={() => setVeg((v) => !v)}><Leaf className="size-4 text-leaf" aria-hidden />{t('menu.vegOnly')}</button>
         <span className="my-1 w-px shrink-0 bg-line" />
-        {combos.length > 0 && <button className="chip" aria-pressed={cat === 'combos'} onClick={() => jump('combos')}>🍱 {t('menu.combos')}</button>}
+        {combos.length > 0 && <button className="chip" aria-pressed={cat === 'combos'} onClick={() => jump('combos')}><Gift className="size-4 text-chili" aria-hidden />{t('menu.combos')}</button>}
         {sections.map(({ c }) => (
           <button key={c.id} className="chip" aria-pressed={cat === c.id} onClick={() => jump(c.id)}>{c.emoji} {L(c.name)}</button>
         ))}
@@ -132,7 +133,7 @@ function ItemRow({ item, index, onOpen }: { item: MenuItem; index: number; onOpe
           <p className="mt-1 line-clamp-2 text-xs leading-snug text-cocoa/80">{L(item.desc)}</p>
           <div className="mt-auto flex items-center gap-2 pt-2">
             <span className="font-bold tabular">{baht(item.price)}</span>
-            {item.veg && <span className="grid size-5 place-items-center rounded-full bg-leaf-soft text-[0.65rem]" title={t('common.veg')} aria-label={t('common.veg')}>🌱</span>}
+            {item.veg && <span className="grid size-5 place-items-center rounded-full bg-leaf-soft text-leaf" title={t('common.veg')} role="img" aria-label={t('common.veg')}><Leaf className="size-3" aria-hidden /></span>}
             <Spicy level={item.spicy} className="whitespace-nowrap" />
             <span className="text-[0.7rem] whitespace-nowrap text-muted">⏱ {item.prepMin}′</span>
             <span className="ml-auto">
@@ -179,7 +180,7 @@ function ItemSheet({ item, onClose, tableId }: { item: MenuItem | null; onClose:
       <h2 className="font-display text-[1.75rem] leading-tight font-semibold">{L(item.name)}</h2>
       <p className="text-sm text-muted">{lang === 'en' ? item.name.th : item.name.en}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-        {item.veg && <span className="rounded-full bg-leaf-soft px-2 py-0.5 font-bold text-leaf">🌱 {t('common.veg')}</span>}
+        {item.veg && <span className="inline-flex items-center gap-1 rounded-full bg-leaf-soft px-2 py-0.5 font-bold text-leaf"><Leaf className="size-3" aria-hidden />{t('common.veg')}</span>}
         <Spicy level={item.spicy} />
         <span className="text-muted">⏱ {t('menu.prep')} {item.prepMin} {t('common.min')}</span>
       </div>

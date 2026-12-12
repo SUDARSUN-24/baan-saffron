@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
+import { FlaskConical, Flame, X } from 'lucide-react';
 import { useLang } from '../lib/i18n';
 import type { LiveMode } from '../lib/realtime';
 import { cx } from '../lib/format';
@@ -92,7 +93,7 @@ export function DemoBanner() {
   const { t } = useLang();
   return (
     <div className="flex items-center justify-center gap-2 rounded-full border border-dashed border-chili/50 bg-chili/5 px-3 py-1.5 text-xs font-bold text-chili">
-      <span aria-hidden>🧪</span> {t('app.demo')}
+      <FlaskConical className="size-3.5" aria-hidden /> {t('app.demo')}
     </div>
   );
 }
@@ -126,7 +127,7 @@ export function Sheet({ open, onClose, children, title, wide = false, dark = fal
           <div className="mx-auto h-1.5 w-10 rounded-full bg-line sm:hidden" />
         </div>
         {title && <div className="px-5 pb-1 font-display text-2xl font-semibold">{title}</div>}
-        <button onClick={onClose} aria-label="Close" className={cx('absolute top-3 right-3 z-20 grid size-9 place-items-center rounded-full text-lg', dark ? 'bg-kds-line' : 'bg-sand text-cocoa')}>✕</button>
+        <button onClick={onClose} aria-label="Close" className={cx('absolute top-3 right-3 z-20 grid size-9 place-items-center rounded-full', dark ? 'bg-kds-line' : 'bg-sand text-cocoa')}><X className="size-5" aria-hidden /></button>
         <div className="px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </div>
@@ -175,10 +176,10 @@ export function Spinner({ className = '' }: { className?: string }) {
   return <span className={cx('inline-block size-5 animate-spin rounded-full border-2 border-current border-t-transparent', className)} aria-label="Loading" />;
 }
 
-export function Empty({ icon, title, sub, children }: { icon: string; title: string; sub?: string; children?: ReactNode }) {
+export function Empty({ icon, title, sub, children }: { icon: ReactNode; title: string; sub?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <div className="mb-4 grid size-20 place-items-center rounded-full bg-sand text-4xl">{icon}</div>
+      <div className="mb-4 grid size-20 place-items-center rounded-full bg-sand text-saffron-deep [&>svg]:size-9" aria-hidden>{icon}</div>
       <p className="font-display text-xl font-semibold">{title}</p>
       {sub && <p className="mt-1 max-w-xs text-sm text-muted">{sub}</p>}
       {children && <div className="mt-5">{children}</div>}
@@ -188,7 +189,12 @@ export function Empty({ icon, title, sub, children }: { icon: string; title: str
 
 export function Spicy({ level, className = '' }: { level: number; className?: string }) {
   if (!level) return null;
-  return <span className={cx('text-xs', className)} title={`Spicy ${level}/3`} aria-label={`Spicy ${level} of 3`}>{'🌶️'.repeat(level)}</span>;
+  // One small chili-red flame per level
+  return (
+    <span className={cx('inline-flex items-center align-[-0.1em] text-chili', className)} title={`Spicy ${level}/3`} role="img" aria-label={`Spicy ${level} of 3`}>
+      {Array.from({ length: level }, (_, n) => <Flame key={n} className="-mx-px size-3.5 fill-chili/25" strokeWidth={2.25} aria-hidden />)}
+    </span>
+  );
 }
 
 export function useNow(intervalMs = 1000) {

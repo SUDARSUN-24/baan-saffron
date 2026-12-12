@@ -6,6 +6,7 @@ import { useLang } from '../../lib/i18n';
 import { baht, cx } from '../../lib/format';
 import { DemoBanner, QR, Sheet, Spinner, useToast } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
+import { CreditCard, Lock, QrCode, RefreshCw } from 'lucide-react';
 
 export default function PaymentSheet({ part, onClose }: { part: BillPart | null; onClose: () => void }) {
   const { t } = useLang();
@@ -18,7 +19,7 @@ export default function PaymentSheet({ part, onClose }: { part: BillPart | null;
         {(['promptpay', 'card'] as const).map((m) => (
           <button key={m} aria-pressed={method === m} onClick={() => setMethod(m)}
             className={cx('rounded-full py-2.5 text-sm font-bold transition', method === m ? 'bg-ink text-cream shadow' : 'text-cocoa')}>
-            {m === 'promptpay' ? `▦ ${t('pay.promptpay')}` : `💳 ${t('pay.card')}`}
+            <span className="inline-flex items-center gap-1.5">{m === 'promptpay' ? <QrCode className="size-4" aria-hidden /> : <CreditCard className="size-4" aria-hidden />}{m === 'promptpay' ? t('pay.promptpay') : t('pay.card')}</span>
           </button>
         ))}
       </div>
@@ -78,7 +79,7 @@ function PromptPay({ part, onPaid }: { part: BillPart; onPaid: () => void }) {
       <p className="mx-auto mt-1 max-w-xs text-xs text-muted">{t('pay.scan')}</p>
       {error && <p className="mt-3 text-sm font-semibold text-chili">{error}</p>}
       {expired
-        ? <button className="btn btn-ghost mt-4 w-full" onClick={() => setDeadline(Date.now() + PROMPTPAY_COUNTDOWN_S * 1000)}>↻ {t('pay.refresh')}</button>
+        ? <button className="btn btn-ghost mt-4 w-full" onClick={() => setDeadline(Date.now() + PROMPTPAY_COUNTDOWN_S * 1000)}><RefreshCw className="size-4" aria-hidden />{t('pay.refresh')}</button>
         : <button className="btn btn-primary mt-4 w-full py-4" disabled={busy} onClick={() => pay({ method: 'promptpay' })}>{busy ? <><Spinner /> {t('pay.processing')}</> : `✓ ${t('pay.simulate')}`}</button>}
     </div>
   );
@@ -118,7 +119,7 @@ function CardForm({ part, onPaid }: { part: BillPart; onPaid: () => void }) {
         <button type="button" onClick={fill} className="shrink-0 rounded-full bg-ink px-3 py-1 font-bold text-cream">{t('pay.useTest')}</button>
       </div>
       {error && <p className="rounded-xl bg-chili/10 p-3 text-sm font-semibold text-chili" role="alert">{error}</p>}
-      <button className="btn btn-primary w-full py-4" disabled={busy}>{busy ? <><Spinner /> {t('pay.processing')}</> : `🔒 ${t('pay.payNow', { v: part.amount.toLocaleString() })}`}</button>
+      <button className="btn btn-primary w-full py-4" disabled={busy}>{busy ? <><Spinner /> {t('pay.processing')}</> : <><Lock className="size-4" aria-hidden />{t('pay.payNow', { v: part.amount.toLocaleString() })}</>}</button>
     </form>
   );
 }

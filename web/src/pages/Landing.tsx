@@ -6,6 +6,7 @@ import { endpoints } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { baht, cx } from '../lib/format';
 import { CountUp, FoodArt, LangToggle, Logo, Reveal, Spinner, Steam, useToast } from '../components/ui';
+import { BarChart3, BellRing, ChefHat, ConciergeBell, CreditCard, Database, Flame, KeyRound, MapPin, Radio, RotateCw, ShoppingBag, Smartphone, TrendingUp, Zap, type LucideIcon } from 'lucide-react';
 
 function useTx() {
   const { lang } = useLang();
@@ -67,7 +68,7 @@ function Hero() {
           </p>
           <div style={{ ['--i' as string]: 3 }} className="mt-8 flex flex-wrap gap-3">
             <Link to="/demo" className="btn btn-saffron px-6 py-3.5 text-base">▶ {tx('Watch an order flow', 'ดูออเดอร์วิ่งสด')}</Link>
-            <Link to="/t/T3" className="btn border border-cream/25 bg-cream/5 px-6 py-3.5 text-base text-cream backdrop-blur hover:bg-cream/15">📱 {tx('Be Table 3', 'เป็นลูกค้าโต๊ะ 3')}</Link>
+            <Link to="/t/T3" className="btn border border-cream/25 bg-cream/5 px-6 py-3.5 text-base text-cream backdrop-blur hover:bg-cream/15"><Smartphone className="size-5" aria-hidden />{tx('Be Table 3', 'เป็นลูกค้าโต๊ะ 3')}</Link>
           </div>
           <div style={{ ['--i' as string]: 4 }} className="mt-8 flex flex-wrap gap-2 text-xs font-semibold text-cream/60">
             {['React 19', 'Cloudflare Pages', 'Workers · Hono', 'D1 SQLite', 'Durable Objects', 'WebSockets'].map((x) => (
@@ -158,7 +159,7 @@ function LiveScene() {
       {/* Kitchen ticket */}
       <div className="absolute right-0 bottom-6 z-10 w-[15rem] rotate-3 sm:w-64">
         <div className="rounded-2xl border border-white/10 bg-[#17191e]/95 p-3.5 text-kds-text shadow-[0_30px_60px_-20px_rgba(0,0,0,.8)] backdrop-blur">
-          <div className="flex items-center gap-2 text-[0.65rem] font-bold tracking-[0.2em] text-kds-dim uppercase">🔥 {tx('Kitchen', 'ครัว')}<span className="ml-auto flex items-center gap-1 tracking-normal normal-case"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Live</span></div>
+          <div className="flex items-center gap-2 text-[0.65rem] font-bold tracking-[0.2em] text-kds-dim uppercase"><Flame className="size-3.5 text-orange-400" aria-hidden />{tx('Kitchen', 'ครัว')}<span className="ml-auto flex items-center gap-1 tracking-normal normal-case"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Live</span></div>
           {phase === 0 ? (
             <div className="mt-3 grid h-[7.4rem] place-items-center rounded-xl border border-dashed border-white/15 text-xs text-kds-dim">{tx('Waiting for orders…', 'รอออเดอร์…')}</div>
           ) : (
@@ -214,21 +215,21 @@ function Screens() {
 
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr] lg:grid-rows-[auto_auto]">
           <Reveal className="lg:row-span-2">
-            <ScreenCard to="/t/T3" pin={null} tall gradient="from-chili via-[#c0503a] to-lotus" icon="📱"
+            <ScreenCard to="/t/T3" pin={null} tall gradient="from-chili via-[#c0503a] to-lotus" icon={Smartphone}
               title={tx('Guest at Table 3', 'ลูกค้าโต๊ะ 3')}
               body={tx('The menu in two languages, with options, combos and a cart shared by the whole table. Live order tracking, mini-games, a prize wheel, split bills and mock PromptPay.', 'เมนูสองภาษา ตัวเลือก คอมโบ ตะกร้าที่ทั้งโต๊ะเห็นร่วมกัน ติดตามออเดอร์สด เกม วงล้อรางวัล แยกบิล และพร้อมเพย์จำลอง')}
               tags={[tx('Mobile-first', 'ออกแบบเพื่อมือถือ'), 'EN / ไทย', tx('Split bill', 'แยกบิล')]} />
           </Reveal>
           <Reveal delay={80}>
-            <ScreenCard to="/kitchen" pin={DEMO_PINS.kitchen} gradient="from-[#0c0d10] via-[#1d2129] to-[#30343e]" icon="🔥"
+            <ScreenCard to="/kitchen" pin={DEMO_PINS.kitchen} gradient="from-[#0c0d10] via-[#1d2129] to-[#30343e]" icon={Flame}
               title={tx('Kitchen display', 'จอครัว')} body={tx('Tickets arrive with a chime, and timers turn yellow at 10 min and red at 15.', 'ตั๋วเข้าพร้อมเสียง ตัวจับเวลาเป็นสีเหลืองที่ 10 นาที แดงที่ 15')} />
           </Reveal>
           <Reveal delay={160}>
-            <ScreenCard to="/staff" pin={DEMO_PINS.staff} gradient="from-leaf via-[#4d6a2f] to-teal" icon="🛎️"
+            <ScreenCard to="/staff" pin={DEMO_PINS.staff} gradient="from-leaf via-[#4d6a2f] to-teal" icon={ConciergeBell}
               title={tx('Waiter floor', 'หน้าร้าน')} body={tx('A live floor plan with waiter calls and dishes ready to serve.', 'ผังโต๊ะสด การเรียกพนักงาน และอาหารพร้อมเสิร์ฟ')} />
           </Reveal>
           <Reveal delay={240} className="md:col-span-2">
-            <ScreenCard to="/admin" pin={DEMO_PINS.admin} wide gradient="from-saffron via-mango to-turmeric" dark icon="📊"
+            <ScreenCard to="/admin" pin={DEMO_PINS.admin} wide gradient="from-saffron via-mango to-turmeric" dark icon={BarChart3}
               title={tx('Owner dashboard', 'แดชบอร์ดเจ้าของร้าน')}
               body={tx('Sales, top dishes, prep times and reviews. Edit the menu, mark a dish sold out across every phone, and print the table QR codes.', 'ยอดขาย เมนูขายดี เวลาเตรียม รีวิว แก้เมนู ตั้งเมนูหมดทุกมือถือทันที และพิมพ์ QR โต๊ะ')} />
           </Reveal>
@@ -236,11 +237,11 @@ function Screens() {
 
         <Reveal delay={100}>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-dashed border-line bg-paper/70 px-5 py-3.5 text-sm text-cocoa backdrop-blur">
-            <span className="font-bold text-ink">🔑 {tx('Demo PINs', 'PIN สาธิต')}</span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-ink"><KeyRound className="size-4" aria-hidden />{tx('Demo PINs', 'PIN สาธิต')}</span>
             <span>{tx('Kitchen', 'ครัว')} <Kbd>{DEMO_PINS.kitchen}</Kbd></span>
             <span>{tx('Staff', 'พนักงาน')} <Kbd>{DEMO_PINS.staff}</Kbd></span>
             <span>{tx('Owner', 'เจ้าของ')} <Kbd>{DEMO_PINS.admin}</Kbd> <span className="text-muted">{tx('(opens all)', '(เปิดได้ทุกจอ)')}</span></span>
-            <span>💳 <Kbd>{TEST_CARD.replace(/(\d{4})(?=\d)/g, '$1 ')}</Kbd></span>
+            <span className="inline-flex items-center gap-1.5"><CreditCard className="size-4" aria-hidden /><Kbd>{TEST_CARD.replace(/(\d{4})(?=\d)/g, '$1 ')}</Kbd></span>
           </div>
         </Reveal>
       </div>
@@ -252,15 +253,15 @@ function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="rounded-md border border-line border-b-[3px] bg-white px-1.5 py-0.5 font-mono text-[0.8rem] font-bold text-ink">{children}</kbd>;
 }
 
-function ScreenCard({ to, pin, title, body, icon, gradient, tags, tall = false, wide = false, dark = false }: {
-  to: string; pin: string | null; title: string; body: string; icon: string; gradient: string; tags?: string[]; tall?: boolean; wide?: boolean; dark?: boolean;
+function ScreenCard({ to, pin, title, body, icon: I, gradient, tags, tall = false, wide = false, dark = false }: {
+  to: string; pin: string | null; title: string; body: string; icon: LucideIcon; gradient: string; tags?: string[]; tall?: boolean; wide?: boolean; dark?: boolean;
 }) {
   const tx = useTx();
   return (
     <Link to={to} className={cx('glow-ring group lift flex h-full overflow-hidden rounded-[1.6rem] bg-paper shadow-soft', wide ? 'flex-col sm:flex-row' : 'flex-col')}>
       <div className={cx('grain relative shrink-0 overflow-hidden bg-gradient-to-br', gradient, tall ? 'h-56 lg:h-72' : wide ? 'h-36 sm:h-auto sm:w-56' : 'h-36')}>
         <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,.35) 0 1px, transparent 1px 16px)' }} />
-        <span className={cx('absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_10px_20px_rgba(0,0,0,.35)] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6', tall ? 'text-8xl' : 'text-6xl')} aria-hidden>{icon}</span>
+        <span className={cx('absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_10px_20px_rgba(0,0,0,.35)] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6', dark ? 'text-ink' : 'text-white')} aria-hidden><I className={tall ? 'size-24' : 'size-16'} strokeWidth={1.5} /></span>
         <span className={cx('absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 font-mono text-xs font-bold tracking-widest backdrop-blur', dark ? 'bg-ink/15 text-ink' : 'bg-black/25 text-white')}>
           {pin ? `PIN ${pin}` : tx('No PIN', 'ไม่ต้องใช้ PIN')}
         </span>
@@ -331,7 +332,7 @@ function Diagram({ vertical, className, label, labels }: { vertical: boolean; cl
   const pos = vertical
     ? { guest: [95, 60], staff: [265, 60], worker: [180, 240], hub: [95, 420], db: [265, 420] }
     : { guest: [120, 90], staff: [120, 250], worker: [470, 170], hub: [720, 90], db: [720, 250] };
-  const icon = { guest: '📱', staff: '🧑‍🍳', worker: '⚡', hub: '📡', db: '🗄️' } as const;
+  const icon = { guest: Smartphone, staff: ChefHat, worker: Zap, hub: Radio, db: Database } as const;
   const accent = { guest: '#E2557F', staff: '#7CC7F0', worker: '#F6C453', hub: '#E2557F', db: '#7CC7F0' } as const;
   const paths = vertical
     ? [
@@ -358,10 +359,11 @@ function Diagram({ vertical, className, label, labels }: { vertical: boolean; cl
       ))}
       {(Object.keys(pos) as (keyof typeof pos)[]).map((k) => {
         const [x, y] = pos[k];
+        const I = icon[k];
         return (
           <g key={k} transform={`translate(${x} ${y})`}>
             <rect x="-80" y="-34" width="160" height="68" rx="18" fill="#2b1331" stroke={accent[k]} strokeOpacity=".7" />
-            <text x="-62" y="2" fontSize="26" dominantBaseline="middle">{icon[k]}</text>
+            <I x={-66} y={-12} width={24} height={24} color={accent[k]} strokeWidth={1.75} aria-hidden />
             <text x="-26" y="-6" fill="#FBF4E8" fontSize="14" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">{labels[k][0]}</text>
             <text x="-26" y="13" fill="#FBF4E8" fillOpacity=".6" fontSize="10.5" fontFamily="Plus Jakarta Sans, sans-serif">{labels[k][1]}</text>
           </g>
@@ -374,14 +376,14 @@ function Diagram({ vertical, className, label, labels }: { vertical: boolean; cl
 // ── Walkthrough ─────────────────────────────────────────────────────────────
 function Walkthrough() {
   const tx = useTx();
-  const steps: [string, string, string][] = [
-    ['🛒', tx('Order', 'สั่ง'), tx('As Table 3, add Butter Chicken Panang (pick a spice level) and a Thai Tea Masala Chai, then send it to the kitchen.', 'ในโต๊ะ 3 เพิ่มแกงพะแนงไก่บัตเตอร์ (เลือกระดับเผ็ด) และชาไทยมาซาลา แล้วกดส่งเข้าครัว')],
-    ['🔔', tx('Kitchen', 'ครัว'), tx('The ticket appears on the kitchen display within a second, with a chime. Tap Start, then Ready.', 'ตั๋วขึ้นจอครัวภายในหนึ่งวินาทีพร้อมเสียง กด เริ่มทำ แล้ว พร้อม')],
-    ['📍', tx('Track', 'ติดตาม'), tx('The guest’s tracker moves Received → Preparing → Ready by itself.', 'หน้าลูกค้าเปลี่ยนสถานะ รับแล้ว → กำลังทำ → พร้อม เอง')],
-    ['🛎️', tx('Serve', 'เสิร์ฟ'), tx('On the waiter floor, mark it Served. Try “Call waiter” from the phone too.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว และลองกด “เรียกพนักงาน” จากมือถือ')],
-    ['🎡', tx('Play & win', 'เล่นและรับรางวัล'), tx('Spin the wheel in “While you wait” to win a coupon that comes off the bill.', 'หมุนวงล้อใน “ระหว่างรอ” รับคูปองใช้กับบิล')],
-    ['💳', tx('Pay', 'จ่าย'), tx('Split the bill by items, add a tip, then pay one share by mock PromptPay and one by card 4242…', 'แยกบิลตามรายการ ใส่ทิป จ่ายส่วนหนึ่งด้วยพร้อมเพย์จำลอง อีกส่วนด้วยบัตร 4242…')],
-    ['📈', tx('Close the loop', 'ปิดงาน'), tx('Print the receipt, leave a review, and watch the sale land on the owner dashboard.', 'พิมพ์ใบเสร็จ ให้รีวิว แล้วดูยอดขายขึ้นแดชบอร์ดเจ้าของร้าน')],
+  const steps: [LucideIcon, string, string][] = [
+    [ShoppingBag, tx('Order', 'สั่ง'), tx('As Table 3, add Butter Chicken Panang (pick a spice level) and a Thai Tea Masala Chai, then send it to the kitchen.', 'ในโต๊ะ 3 เพิ่มแกงพะแนงไก่บัตเตอร์ (เลือกระดับเผ็ด) และชาไทยมาซาลา แล้วกดส่งเข้าครัว')],
+    [BellRing, tx('Kitchen', 'ครัว'), tx('The ticket appears on the kitchen display within a second, with a chime. Tap Start, then Ready.', 'ตั๋วขึ้นจอครัวภายในหนึ่งวินาทีพร้อมเสียง กด เริ่มทำ แล้ว พร้อม')],
+    [MapPin, tx('Track', 'ติดตาม'), tx('The guest’s tracker moves Received → Preparing → Ready by itself.', 'หน้าลูกค้าเปลี่ยนสถานะ รับแล้ว → กำลังทำ → พร้อม เอง')],
+    [ConciergeBell, tx('Serve', 'เสิร์ฟ'), tx('On the waiter floor, mark it Served. Try “Call waiter” from the phone too.', 'ที่หน้าพนักงาน กด เสิร์ฟแล้ว และลองกด “เรียกพนักงาน” จากมือถือ')],
+    [RotateCw, tx('Play & win', 'เล่นและรับรางวัล'), tx('Spin the wheel in “While you wait” to win a coupon that comes off the bill.', 'หมุนวงล้อใน “ระหว่างรอ” รับคูปองใช้กับบิล')],
+    [CreditCard, tx('Pay', 'จ่าย'), tx('Split the bill by items, add a tip, then pay one share by mock PromptPay and one by card 4242…', 'แยกบิลตามรายการ ใส่ทิป จ่ายส่วนหนึ่งด้วยพร้อมเพย์จำลอง อีกส่วนด้วยบัตร 4242…')],
+    [TrendingUp, tx('Close the loop', 'ปิดงาน'), tx('Print the receipt, leave a review, and watch the sale land on the owner dashboard.', 'พิมพ์ใบเสร็จ ให้รีวิว แล้วดูยอดขายขึ้นแดชบอร์ดเจ้าของร้าน')],
   ];
   return (
     <section className="paper px-4 py-20 sm:py-24" aria-labelledby="walk">
@@ -396,9 +398,9 @@ function Walkthrough() {
           </div>
         </Reveal>
         <ol className="relative space-y-4 before:absolute before:top-4 before:bottom-4 before:left-[1.35rem] before:w-0.5 before:bg-gradient-to-b before:from-saffron before:via-chili before:to-lotus">
-          {steps.map(([icon, h, b], i) => (
+          {steps.map(([StepIcon, h, b], i) => (
             <Reveal as="li" key={i} delay={i * 60} className="relative flex gap-4">
-              <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-plum to-[#5a2146] text-lg shadow-lift ring-4 ring-cream">{icon}</span>
+              <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-plum to-[#5a2146] text-turmeric shadow-lift ring-4 ring-cream"><StepIcon className="size-5" aria-hidden /></span>
               <div className="card lift flex-1 p-4">
                 <p className="text-xs font-bold tracking-widest text-muted uppercase tabular">{tx('Step', 'ขั้นที่')} {i + 1}</p>
                 <p className="font-display text-xl font-semibold">{h}</p>

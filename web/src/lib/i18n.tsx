@@ -211,7 +211,7 @@ const en = {
   'kds.empty': 'All caught up',
   'kds.emptySub': 'New orders appear here instantly.',
   'kds.waitingPickup': 'Waiting for a server',
-  'kds.tapItem': 'Tap an item to move it along',
+  'kds.tapItem': 'Tap a dish when it is ready, tap again to undo',
 
   'staff.title': 'Floor',
   'staff.calls': 'Waiter calls',
@@ -446,7 +446,7 @@ const th: Record<Key, string> = {
   'kds.empty': 'ไม่มีออเดอร์ค้าง',
   'kds.emptySub': 'ออเดอร์ใหม่จะแสดงที่นี่ทันที',
   'kds.waitingPickup': 'รอพนักงานมารับ',
-  'kds.tapItem': 'แตะรายการเพื่อเปลี่ยนสถานะ',
+  'kds.tapItem': 'แตะจานเมื่อเสร็จ แตะอีกครั้งเพื่อยกเลิก',
 
   'staff.title': 'หน้าร้าน',
   'staff.calls': 'เรียกพนักงาน',

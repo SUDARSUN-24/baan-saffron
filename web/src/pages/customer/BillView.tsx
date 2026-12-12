@@ -9,6 +9,7 @@ import { baht, cx } from '../../lib/format';
 import { DemoBanner, Empty, Spinner, useToast } from '../../components/ui';
 import { useCustomer } from './CustomerApp';
 import PaymentSheet from './PaymentSheet';
+import { Flame, Gift, Heart, Pencil, Receipt, Smartphone, Star, Users } from 'lucide-react';
 
 export default function BillView() {
   const { t } = useLang();
@@ -21,7 +22,7 @@ export default function BillView() {
   useEffect(() => { if (anyPaid) setEditing(false); }, [anyPaid]);
 
   if (view.session.status === 'paid' || bill?.status === 'paid') return <PaidView />;
-  if (!lines.length) return <Empty icon="🧾" title={t('bill.empty')} sub={t('bill.emptySub')}><button className="btn btn-primary" onClick={() => setTab('menu')}>{t('nav.menu')}</button></Empty>;
+  if (!lines.length) return <Empty icon={<Receipt />} title={t('bill.empty')} sub={t('bill.emptySub')}><button className="btn btn-primary" onClick={() => setTab('menu')}>{t('nav.menu')}</button></Empty>;
   if (bill && bill.status === 'open' && !editing) return <PartsView onChange={() => setEditing(true)} />;
   return <Builder onDone={() => setEditing(false)} />;
 }
@@ -93,7 +94,7 @@ function Builder({ onDone }: { onDone: () => void }) {
 
       {usable.length > 0 && (
         <section className="card p-4">
-          <h2 className="mb-2 font-bold">🎁 {t('bill.coupon')}</h2>
+          <h2 className="mb-2 flex items-center gap-2 font-bold"><Gift className="size-4 text-chili" aria-hidden />{t('bill.coupon')}</h2>
           <div className="flex flex-wrap gap-2">
             <button role="radio" aria-checked={!couponId} className="chip" onClick={() => setCouponId(null)}>{t('bill.noCoupon')}</button>
             {usable.map((c) => (
@@ -106,7 +107,7 @@ function Builder({ onDone }: { onDone: () => void }) {
       )}
 
       <section className="card p-4">
-        <h2 className="mb-2 font-bold">💛 {t('bill.tip')}</h2>
+        <h2 className="mb-2 flex items-center gap-2 font-bold"><Heart className="size-4 text-chili" aria-hidden />{t('bill.tip')}</h2>
         <div className="flex flex-wrap gap-2">
           {TIP_PRESETS.map((p) => (
             <button key={p} role="radio" aria-checked={!customTip && tipPct === p} className="chip" onClick={() => { setCustomTip(false); setTipPct(p); }}>{p}%</button>
@@ -123,7 +124,7 @@ function Builder({ onDone }: { onDone: () => void }) {
       </section>
 
       <section className="card p-4">
-        <h2 className="mb-2 font-bold">👥 {t('bill.split')}</h2>
+        <h2 className="mb-2 flex items-center gap-2 font-bold"><Users className="size-4 text-chili" aria-hidden />{t('bill.split')}</h2>
         <div className="flex flex-wrap gap-2">
           {(['none', 'equal', 'items'] as const).map((m) => (
             <button key={m} role="radio" aria-checked={mode === m} className="chip" onClick={() => setMode(m)}>
@@ -174,7 +175,7 @@ function Builder({ onDone }: { onDone: () => void }) {
       </section>
 
       {totals && <Totals totals={totals} />}
-      {cooking && <p className="text-center text-xs text-muted">🔥 {t('bill.stillCooking')}</p>}
+      {cooking && <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted"><Flame className="size-3.5" aria-hidden />{t('bill.stillCooking')}</p>}
       <button className="btn btn-primary w-full py-4 text-base" disabled={busy || !totals || !!splitError} onClick={submit}>
         {busy && <Spinner />} {t('bill.continue')} {totals && <span className="tabular">· {baht(totals.total)}</span>}
       </button>
@@ -211,10 +212,10 @@ function PartsView({ onChange }: { onChange: () => void }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-semibold">{t('pay.title')}</h1>
-        {!anyPaid && <button className="btn btn-ghost py-2 text-sm" onClick={onChange}>✎ {t('bill.change')}</button>}
+        {!anyPaid && <button className="btn btn-ghost py-2 text-sm" onClick={onChange}><Pencil className="size-3.5" aria-hidden />{t('bill.change')}</button>}
       </div>
       <Totals totals={{ ...bill, vatIncluded: vat }} />
-      {bill.parts.length > 1 && <p className="text-center text-xs text-muted">📱 {t('bill.shared')}</p>}
+      {bill.parts.length > 1 && <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted"><Smartphone className="size-3.5" aria-hidden />{t('bill.shared')}</p>}
       <ul className="space-y-3">
         {bill.parts.map((p) => (
           <li key={p.id} className={cx('card flex items-center gap-3 p-4', p.status === 'paid' && 'bg-leaf-soft/60')}>
@@ -246,8 +247,8 @@ function PaidView() {
       <p className="mt-1 text-muted">{t('bill.allPaidSub')}</p>
       {view.bill && <p className="mt-4 font-display text-4xl font-semibold tabular">{baht(view.bill.total)}</p>}
       <div className="mx-auto mt-6 flex max-w-xs flex-col gap-3">
-        <Link to={`/receipt/${view.session.id}`} className="btn btn-primary py-4">🧾 {t('bill.receipt')}</Link>
-        <Link to={`/review/${view.session.id}`} className="btn btn-saffron py-4">⭐ {view.review ? t('review.thanks') : t('bill.review')}</Link>
+        <Link to={`/receipt/${view.session.id}`} className="btn btn-primary py-4"><Receipt className="size-5" aria-hidden />{t('bill.receipt')}</Link>
+        <Link to={`/review/${view.session.id}`} className="btn btn-saffron py-4"><Star className="size-5" aria-hidden />{view.review ? t('review.thanks') : t('bill.review')}</Link>
       </div>
       <p className="mx-auto mt-8 max-w-xs text-sm text-muted">{t('closed.paidSub')}</p>
     </div>

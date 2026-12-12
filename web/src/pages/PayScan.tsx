@@ -5,6 +5,7 @@ import { endpoints } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { baht } from '../lib/format';
 import { DemoBanner, Empty, LangToggle, Logo, Spinner } from '../components/ui';
+import { CircleHelp } from 'lucide-react';
 
 /** What a guest sees after scanning the mock PromptPay QR with a second phone. */
 export default function PayScan() {
@@ -22,7 +23,7 @@ export default function PayScan() {
   };
 
   if (q.isLoading) return <div className="paper grid min-h-dvh place-items-center text-saffron-deep"><Spinner className="size-8" /></div>;
-  if (!q.data) return <div className="paper grid min-h-dvh place-items-center"><Empty icon="❓" title="Payment not found" sub={q.error instanceof Error ? q.error.message : undefined} /></div>;
+  if (!q.data) return <div className="paper grid min-h-dvh place-items-center"><Empty icon={<CircleHelp />} title="Payment not found" sub={q.error instanceof Error ? q.error.message : undefined} /></div>;
   const { part, tableId, receiptNo, billStatus } = q.data;
   const paid = part.status === 'paid';
 
